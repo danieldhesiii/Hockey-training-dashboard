@@ -1,0 +1,1 @@
+{"buildCommand":"npm run build","outputDirectory":"dist","framework":null,"headers":[{"source":"/shift/sw.js","headers":[{"key":"Cache-Control","value":"no-cache"},{"key":"Service-Worker-Allowed","value":"/shift/"}]}]}

@@ -187,6 +187,7 @@ label.fl{font-size:12px;color:var(--muted);font-weight:600}
 .libitem .ln{font-weight:600;font-size:14px}
 .libitem .lc{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
+<link rel="stylesheet" href="dashboard-shift.css">
 </head>
 <body>
 
@@ -351,6 +352,7 @@ label.fl{font-size:12px;color:var(--muted);font-weight:600}
 <!-- Tabs -->
 <nav class="tabbar"><div class="inner" id="tabInner"></div></nav>
 
+<script src="shift-catalog.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ==========================================================
@@ -1011,7 +1013,7 @@ function closePlayer(){
 }
 function renderPlayer(){
   const {flat,idx,session}=PL;
-  const f=flat[idx];const item=f.item;const ex=f.ex;
+  const f=flat[idx];const item=f.item;const ex=f.ex;const swapped=shiftEffectiveId(PL.iso,PL.store,f.gi,f.ii,item.ex)!==item.ex;
   document.getElementById('plTitle').textContent=session.name;
   document.getElementById('plCount').textContent=`${idx+1} / ${flat.length}`;
   document.getElementById('plBar').style.width=(idx/(flat.length-1||1)*100)+'%';
@@ -1019,18 +1021,19 @@ function renderPlayer(){
   const key=itemKey(f.gi,f.ii);
   const logged=currentSets(key);
   const pres=prescription(PL.day,f.gi,f.ii,item);
-  const prev=lastLog(item.ex);
-  const sug=suggest(item.ex,pres);
+  const effectiveId=shiftEffectiveId(PL.iso,PL.store,f.gi,f.ii,item.ex);
+  const prev=lastLog(effectiveId);
+  const sug=suggest(effectiveId,pres);
 
   let body=`
     <div class="grouphdr" style="margin-top:0">${groupLabel(f.grp)} ${f.grp.tag?`<span class="gtag">${f.grp.tag}</span>`:''}<span class="ln"></span></div>
     <div class="exname">${ex.n}</div>
-    <div class="exmeta">${pres.display}${item.load?` · ${item.load}`:''}${f.grp.rest?` · rest ${f.grp.rest}`:''}
+    <div class="exmeta">${pres.display}${!swapped&&item.load?` · ${item.load}`:''}${f.grp.rest?` · rest ${f.grp.rest}`:''}
       <button class="swap" style="padding:0 0 0 8px" onclick="openEditTarget()">✎ edit${pres.edited?' •':''}</button></div>
     <div class="pl-cue">${ex.cue||''}</div>
     ${sug?`<div class="pl-cue" style="background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.32)">📈 ${sug.txt}</div>`:''}
-    ${item.note?`<div class="pl-cue" style="background:rgba(56,189,248,.07)">💡 ${item.note}</div>`:''}
-    <div class="setgrid"><div class="set-h"><span>Set</span><span>${weightLabel(ex)}</span><span>Reps / time</span><span>Done</span></div>`;
+    ${!swapped&&item.note?`<div class="pl-cue" style="background:rgba(56,189,248,.07)">💡 ${item.note}</div>`:''}
+    <div class="setgrid"><div class="set-h"><span>Set</span><span>${weightLabel(ex)}</span><span>${shiftMetricLabel(ex,pres)}</span><span>Done</span></div>`;
   const rows=Math.max(pres.sets||1,logged.length,1);
   for(let i=0;i<rows;i++){
     const sv=logged[i]||{};
@@ -1038,8 +1041,8 @@ function renderPlayer(){
     const wph=(sug&&sv.w==null)?sug.load:(pv?(pv.w||''):'');
     body+=`<div class="set-r ${sv.done?'done':''}" id="setrow_${i}">
       <div class="sn">${i+1}</div>
-      <input type="number" inputmode="decimal" placeholder="${wph}" value="${sv.w!=null?sv.w:''}" onchange="editSet(${i},'w',this.value)">
-      <input type="number" inputmode="numeric" placeholder="${pv?(pv.r||''):(pres.reps||'')}" value="${sv.r!=null?sv.r:''}" onchange="editSet(${i},'r',this.value)">
+      <input type="number" inputmode="decimal" placeholder="${wph}" value="${sv.w!=null?sv.w:''}" oninput="editSet(${i},'w',this.value)">
+      <input type="number" inputmode="numeric" placeholder="${pv?(pv.r||''):(pres.reps||'')}" value="${sv.r!=null?sv.r:''}" oninput="editSet(${i},'r',this.value)">
       <button class="tick" onclick="tickSet(${i})">✓</button>
       ${pv?`<div class="prev">last: ${pv.w||'–'} × ${pv.r||'–'}</div>`:''}
     </div>`;
@@ -1088,7 +1091,7 @@ const INC={trapbar:5,rdl:5,splitsquat:5,hipthrust:5,calf:5,farmer:5}; /* kg step
 function incFor(exId){return INC[exId]!=null?INC[exId]:2.5}
 function suggest(exId,pres){
   const ex=EX[exId];
-  if(!ex||ex.cat!=='strength'||pres.timed||!pres.reps)return null;
+  if(!ex||ex.cat!=='strength'||ex.shift?.loggingMode||pres.timed||!pres.reps)return null;
   const last=lastLog(exId);
   if(!last||!last.sets)return null;
   const working=last.sets.filter(s=>s&&s.w!=null&&s.r!=null);
@@ -1114,10 +1117,10 @@ function maybeAdvance(){
 }
 function currentSets(key){
   const logs=LS.get(PL.store,{});const iso=PL.iso;
-  return (logs[iso]&&logs[iso].sets&&logs[iso].sets[key])||[];
+  key=logs[iso]?.shiftActive?.[key]||key;return (logs[iso]&&logs[iso].sets&&logs[iso].sets[key])||[];
 }
 function writeSets(arr){
-  const {flat,idx,iso,store,day,mode}=PL;const key=itemKey(flat[idx].gi,flat[idx].ii);
+  const {flat,idx,iso,store,day,mode}=PL;const key=shiftActiveKey(iso,store,flat[idx].gi,flat[idx].ii);
   const logs=LS.get(store,{});
   if(!logs[iso])logs[iso]={day,mode,block:ST.block,week:ST.week,sets:{},swaps:{},done:false};
   if(!logs[iso].sets)logs[iso].sets={};
@@ -1235,9 +1238,9 @@ function saveHist(exId,sets){LS.set('hist_'+exId,{date:todayISO(),sets})}
 function detectPRs(){
   const {flat,iso,store}=PL;const prs=[];const logs=LS.get(store,{});
   const L=logs[iso];if(!L||!L.sets)return prs;
-  flat.forEach(f=>{const key=itemKey(f.gi,f.ii);const sets=L.sets[key];if(!sets)return;
+  flat.forEach(f=>{const key=shiftActiveKey(iso,store,f.gi,f.ii);const sets=L.sets[key];if(!sets)return;
     const exId=(L.swaps&&L.swaps[key])||f.item.ex;const ex=EX[exId]||LS.get('customEx',{})[exId];
-    if(!ex||['conditioning','ice','mobility'].indexOf(ex.cat)>=0)return;
+    if(!ex||['conditioning','ice','mobility'].indexOf(ex.cat)>=0||ex.shift&&(ex.cat!=='strength'||ex.shift.loggingMode)||L.shiftSlots?.[key]?.metric&&L.shiftSlots[key].metric!=='reps')return;
     let best=0;sets.forEach(s=>{if(s.w&&s.r)best=Math.max(best,e1rm(s.w,s.r))});
     if(best>0){saveHist(exId,sets);
       const rec=LS.get('pr_'+exId,0);
@@ -1249,7 +1252,7 @@ function detectPRs(){
 }
 function renderProgress(){
   const logs=getLogs();let total=0,vol=0;
-  Object.values(logs).forEach(L=>{if(L.done)total++;if(L.sets)Object.values(L.sets).forEach(sets=>sets.forEach(s=>{if(s.w&&s.r&&s.done)vol+=s.w*s.r}))});
+  Object.values(logs).forEach(L=>{if(L.done)total++;if(L.sets)Object.entries(L.sets).forEach(([key,sets])=>{const meta=L.shiftSlots?.[key],exercise=meta&&(EX[meta.exId]||LS.get('customEx',{})[meta.exId]);if(!shiftCountsVolume(meta,exercise))return;sets.forEach(s=>{if(s.w&&s.r&&s.done)vol+=s.w*s.r})})});
   document.getElementById('pgSessions').textContent=total;
   document.getElementById('pgVolume').textContent=(vol/1000).toFixed(1);
   document.getElementById('pgPRs').textContent=LS.get('prcount',0);
@@ -1497,5 +1500,6 @@ async function syncInit(){
 renderToday();
 window.addEventListener('load',()=>{setTimeout(syncInit,600);});
 </script>
+<script src="dashboard-shift.js"></script>
 </body>
 </html>

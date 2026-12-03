@@ -1,0 +1,12 @@
+import {cp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import path from 'node:path';
+const root=path.resolve(import.meta.dirname,'..');
+execFileSync(process.execPath,['shift-engine/scripts/build.mjs'],{cwd:root,stdio:'inherit'});
+await rm(path.join(root,'dist'),{recursive:true,force:true});
+await mkdir(path.join(root,'dist'),{recursive:true});
+for(const file of ['index.html','dashboard-shift.js','dashboard-shift.css'])await cp(path.join(root,file),path.join(root,'dist',file));
+const exercises=JSON.parse(await readFile(path.join(root,'shift-engine/public/data/exercises.json'),'utf8'));
+await writeFile(path.join(root,'dist/shift-catalog.js'),'window.SHIFT_CATALOG='+JSON.stringify(exercises)+';\n');
+await cp(path.join(root,'shift-engine/dist'),path.join(root,'dist/shift'),{recursive:true});
+console.log(`Built dashboard, ${exercises.length} SHIFT exercises and the complete training engine.`);
