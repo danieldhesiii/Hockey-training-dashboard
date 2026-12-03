@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hockey Training">
+<title>Hockey Training</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Hockey Training","short_name":"Hockey","start_url":".","display":"standalone","background_color":"#0b1220","theme_color":"#0b1220","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 192 192%22%3E%3Crect width=%22192%22 height=%22192%22 rx=%2236%22 fill=%22%230b1220%22/%3E%3Ctext x=%2296%22 y=%22132%22 font-size=%22120%22 text-anchor=%22middle%22%3E%F0%9F%8F%92%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}'>
+<style>
+:root{
+  --bg:#0b1220; --bg2:#111a2e; --card:#141e35; --card2:#1a2740;
+  --line:#243352; --txt:#e8eefc; --muted:#93a4c7; --dim:#66799e;
+  --ice:#38bdf8; --ice2:#0ea5e9; --deep:#1d4ed8;
+  --hard:#f43f5e; --mod:#f59e0b; --easy:#22c55e; --power:#a78bfa; --recover:#34d399; --ice-day:#818cf8;
+  --ok:#34d399; --shadow:0 8px 30px rgba(0,0,0,.35);
+  --r:16px; --maxw:900px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%}
+body{
+  background:radial-gradient(1200px 700px at 50% -10%,#16233f 0%,var(--bg) 55%) fixed;
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:86px;
+}
+a{color:var(--ice)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 15px}
+header.top{position:sticky;top:0;z-index:40;
+  background:linear-gradient(180deg,rgba(11,18,32,.96),rgba(11,18,32,.82));
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;padding:12px 15px;max-width:var(--maxw);margin:0 auto}
+.puck{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--ice),var(--deep));
+  display:grid;place-items:center;font-size:21px;box-shadow:0 6px 18px rgba(56,189,248,.35)}
+.brand h1{font-size:16px;margin:0;letter-spacing:.3px}
+.brand p{margin:0;font-size:11.5px;color:var(--muted)}
+.pill{margin-left:auto;font-size:11px;color:var(--ice);border:1px solid var(--line);
+  background:var(--card);padding:6px 10px;border-radius:999px;white-space:nowrap;text-align:right;line-height:1.3;flex:0 0 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis}
+
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:50;
+  background:rgba(13,20,36,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabbar .inner{display:flex;gap:2px;max-width:var(--maxw);width:100%}
+.tab{flex:1 1 0;background:none;border:none;color:var(--dim);font-size:10.5px;font-weight:600;
+  padding:7px 4px 4px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:.15s}
+.tab .ic{font-size:19px;line-height:1}
+.tab.active{color:var(--ice);background:rgba(56,189,248,.10)}
+.tab:active{transform:scale(.94)}
+
+.page{display:none;animation:fade .2s}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ttl{font-size:22px;margin:16px 0 3px;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;margin:11px 0;box-shadow:var(--shadow)}
+.card.tight{padding:12px}
+.bar{display:inline-block;width:4px;height:15px;background:var(--ice);border-radius:2px;margin-right:8px;vertical-align:-2px}
+h3{font-size:15px;margin:0 0 9px}
+.muted{color:var(--muted)}.dim{color:var(--dim)}
+.small{font-size:12.5px}
+
+.badge{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;letter-spacing:.3px}
+.b-big{background:rgba(244,63,94,.15);color:#fb7185;border:1px solid rgba(244,63,94,.35)}
+.b-light{background:rgba(34,197,94,.14);color:#4ade80;border:1px solid rgba(34,197,94,.32)}
+.b-mixed{background:rgba(245,158,11,.14);color:#fbbf24;border:1px solid rgba(245,158,11,.32)}
+.b-recover{background:rgba(52,211,153,.13);color:#34d399;border:1px solid rgba(52,211,153,.3)}
+.b-ice{background:rgba(129,140,248,.16);color:#a5b4fc;border:1px solid rgba(129,140,248,.35)}
+
+.hero{background:linear-gradient(135deg,#16294a,#101a30);border:1px solid var(--line);border-radius:20px;
+  padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;
+  background:radial-gradient(circle,rgba(56,189,248,.25),transparent 70%)}
+.hero .eyebrow{font-size:11.5px;color:var(--ice);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.hero h2{font-size:24px;margin:6px 0 4px}
+.hero .meta{color:var(--muted);font-size:13px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;
+  font-weight:700;font-size:15px;padding:13px 18px;border-radius:13px;transition:.12s;width:100%;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--ice),var(--ice2));color:#04121f;box-shadow:0 8px 22px rgba(56,189,248,.35)}
+.btn-ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn-sm{padding:9px 13px;font-size:13px;width:auto}
+.btn-done{background:rgba(52,211,153,.16);color:#34d399;border:1px solid rgba(52,211,153,.4)}
+
+.wkstrip{display:flex;gap:6px;margin:12px 0}
+.wkstrip .d{flex:1;text-align:center;padding:8px 2px;border-radius:11px;background:var(--card2);border:1px solid var(--line);font-size:11px}
+.wkstrip .d .dn{font-weight:700;font-size:11px}
+.wkstrip .d .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);margin:4px auto 0}
+.wkstrip .d.today{border-color:var(--ice);box-shadow:0 0 0 1px var(--ice) inset}
+.wkstrip .d.done .dot{background:var(--ok)}
+
+.daycard{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:13px;margin:9px 0;cursor:pointer;transition:.12s}
+.daycard:active{transform:scale(.99)}
+.daycard.today{border-color:var(--ice);box-shadow:0 0 0 1px rgba(56,189,248,.4) inset}
+.daycard .lft{flex:1;min-width:0}
+.daycard .dname{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.daycard .dfocus{font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.daycard .chev{color:var(--dim);font-size:20px}
+.daycard .check{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;flex:0 0 auto}
+.daycard .check.on{background:var(--ok);border-color:var(--ok);color:#04121f}
+
+.exrow{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.exrow:last-child{border-bottom:none}
+.exrow .idx{width:26px;height:26px;flex:0 0 auto;border-radius:8px;background:var(--card2);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.exrow .en{font-weight:600;font-size:14px}
+.exrow .es{font-size:12.5px;color:var(--muted);margin-top:1px}
+.grouphdr{display:flex;align-items:center;gap:8px;margin:15px 0 4px;font-size:11.5px;font-weight:700;
+  letter-spacing:.6px;text-transform:uppercase;color:var(--ice)}
+.grouphdr .ln{flex:1;height:1px;background:var(--line)}
+.gtag{font-size:10px;padding:2px 7px;border-radius:6px;background:var(--card2);border:1px solid var(--line);color:var(--muted);text-transform:none;letter-spacing:0}
+
+.seg{display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:4px}
+.seg button{flex:1;background:none;border:none;color:var(--muted);font-size:12.5px;font-weight:600;padding:8px 4px;border-radius:8px;cursor:pointer;line-height:1.25}
+.seg button.on{background:var(--ice);color:#04121f}
+
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.chip{font-size:12px;padding:7px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--muted);cursor:pointer}
+.chip.on{background:var(--ice);color:#04121f;border-color:var(--ice);font-weight:700}
+
+.player{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column}
+.player.on{display:flex}
+.pl-top{padding:14px 15px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;
+  background:linear-gradient(180deg,rgba(11,18,32,.98),rgba(11,18,32,.9))}
+.pl-top .x{background:var(--card2);border:1px solid var(--line);color:var(--txt);width:36px;height:36px;border-radius:10px;font-size:18px;cursor:pointer}
+.pl-prog{flex:1}
+.pl-prog .pbar{height:6px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:6px}
+.pl-prog .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ice),var(--deep));transition:.3s}
+.pl-body{flex:1;overflow-y:auto;padding:16px 15px 30px}
+.pl-body .exname{font-size:24px;font-weight:800;margin:4px 0 2px;line-height:1.15}
+.pl-body .exmeta{color:var(--ice);font-size:13.5px;font-weight:600;margin-bottom:12px}
+.pl-cue{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;font-size:13px;color:var(--muted);margin-bottom:8px}
+.pl-cue b{color:var(--txt)}
+.setgrid{margin:14px 0 6px}
+.set-h,.set-r{display:grid;grid-template-columns:34px 1fr 1fr 46px;gap:8px;align-items:center}
+.set-h{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;padding:0 2px 6px}
+.set-r{margin-bottom:8px}
+.set-r .sn{width:34px;height:40px;border-radius:9px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--muted)}
+.set-r input{width:100%;height:40px;border-radius:9px;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+  text-align:center;font-size:16px;font-weight:600;outline:none}
+.set-r input:focus{border-color:var(--ice)}
+.set-r .tick{width:46px;height:40px;border-radius:9px;border:2px solid var(--line);background:none;color:var(--dim);font-size:17px;cursor:pointer}
+.set-r.done input{opacity:.6}
+.set-r.done .tick{background:var(--ok);border-color:var(--ok);color:#04121f}
+.set-r .prev{grid-column:2/4;font-size:11px;color:var(--dim);margin-top:-4px}
+.addset{background:none;border:1px dashed var(--line);color:var(--muted);width:100%;padding:9px;border-radius:9px;font-size:12.5px;cursor:pointer;margin-top:2px}
+.pl-nav{display:flex;gap:10px;padding:12px 15px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg2)}
+.pl-nav button{flex:1}
+.swap{background:none;border:none;color:var(--ice);font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 0}
+
+.rest{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:120;display:none;justify-content:center;padding:0 15px}
+.rest.on{display:flex}
+.rest .inner{max-width:var(--maxw);width:100%;background:linear-gradient(135deg,var(--deep),var(--ice2));border-radius:14px;
+  padding:11px 15px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(14,165,233,.45)}
+.rest .t{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+.rest .lbl{flex:1;font-size:12px;color:rgba(255,255,255,.85);font-weight:600}
+.rest button{background:rgba(255,255,255,.2);border:none;color:#fff;font-weight:700;font-size:12.5px;padding:8px 12px;border-radius:9px;cursor:pointer}
+
+.chart{display:flex;align-items:flex-end;gap:5px;height:120px;padding:20px 0}
+.chart .cbar{flex:1;background:linear-gradient(180deg,var(--ice),var(--deep));border-radius:5px 5px 0 0;min-height:3px;position:relative}
+.chart .cbar span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:9px;color:var(--muted)}
+.chart .cbar em{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:9px;color:var(--dim);font-style:normal}
+.stat{display:flex;gap:10px}
+.stat .s{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat .s b{font-size:22px;display:block}
+.stat .s span{font-size:11px;color:var(--muted)}
+
+.modal{position:fixed;inset:0;z-index:130;background:rgba(4,8,16,.7);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--bg2);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:var(--maxw);
+  max-height:82vh;overflow-y:auto;padding:18px 16px calc(20px + env(safe-area-inset-bottom));animation:up .25s}
+@keyframes up{from{transform:translateY(40px)}to{transform:none}}
+.sheet .grab{width:38px;height:4px;background:var(--line);border-radius:99px;margin:0 auto 12px}
+input.txt,select.txt{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px;font-size:14px;outline:none;margin:6px 0}
+input.txt:focus{border-color:var(--ice)}
+label.fl{font-size:12px;color:var(--muted);font-weight:600}
+
+.note{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3)}
+.emptyq{text-align:center;color:var(--dim);padding:30px 10px;font-size:13px}
+.libitem{display:flex;gap:11px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.libitem:last-child{border:none}
+.libitem .ic{width:38px;height:38px;flex:0 0 auto;border-radius:10px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:18px}
+.libitem .ln{font-weight:600;font-size:14px}
+.libitem .lc{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<link rel="stylesheet" href="dashboard-shift.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="puck">🏒</div>
+    <div><h1>Hockey Training</h1><p id="brandSub">Center · Continuous build</p></div>
+    <div class="pill" id="phasePill"></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- TODAY -->
+  <section class="page active" id="p-today">
+    <div id="heroHost"></div>
+    <div class="wkstrip" id="wkStrip"></div>
+    <div class="stat" style="margin:12px 0">
+      <div class="s"><b id="stStreak">0</b><span>day streak</span></div>
+      <div class="s"><b id="stWeek">0/7</b><span>this week</span></div>
+      <div class="s"><b id="stTotal">0</b><span>sessions done</span></div>
+    </div>
+    <div class="card tight" id="skillsCard" style="cursor:pointer" onclick="startSkills()">
+      <div id="skillsCardInner"></div>
+    </div>
+    <div class="card tight" style="cursor:pointer" onclick="go('program')">
+      <h3 style="margin:0"><span class="bar"></span>This week's plan →</h3>
+      <div class="small muted" id="todayBlockLine"></div>
+    </div>
+    <div class="card note tight small" id="iceHint"></div>
+  </section>
+
+  <!-- PROGRAM -->
+  <section class="page" id="p-program">
+    <h2 class="ttl">Program</h2>
+    <p class="sub" id="progSub"></p>
+    <div class="card tight">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div><b id="blockName"></b><div class="small dim" id="blockWeeks"></div></div>
+        <button class="btn btn-ghost btn-sm" onclick="openBlockPicker()">Change ▾</button>
+      </div>
+      <div class="seg" id="weekSeg" style="margin-top:11px"></div>
+      <div class="small muted" id="weekEmphasis" style="margin-top:9px"></div>
+    </div>
+    <div id="dayList"></div>
+    <div class="card note tight small" id="iceScaleNote"></div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section class="page" id="p-library">
+    <h2 class="ttl">Exercise Library</h2>
+    <p class="sub">Every movement in your plan — cues + how to do it. Tap for detail.</p>
+    <input class="txt" id="libSearch" placeholder="🔍 Search exercises…" oninput="renderLibrary()">
+    <div class="chips" id="libChips"></div>
+    <div class="card" id="libList"></div>
+    <button class="btn btn-ghost" style="margin:8px 0" onclick="openAddExercise()">＋ Add your own exercise</button>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="page" id="p-progress">
+    <h2 class="ttl">Progress</h2>
+    <p class="sub">Your logged sessions, PRs and history.</p>
+    <div class="stat">
+      <div class="s"><b id="pgSessions">0</b><span>sessions</span></div>
+      <div class="s"><b id="pgVolume">0</b><span>tonnes lifted</span></div>
+      <div class="s"><b id="pgPRs">0</b><span>PRs set</span></div>
+    </div>
+    <div class="card">
+      <h3><span class="bar"></span>Track a lift</h3>
+      <select class="txt" id="pgExSel" onchange="renderExChart()"></select>
+      <div id="pgChartHost"></div>
+    </div>
+    <div class="card">
+      <h3><span class="bar"></span>Recent sessions</h3>
+      <div id="pgHistory"></div>
+    </div>
+  </section>
+
+  <!-- MORE -->
+  <section class="page" id="p-more">
+    <h2 class="ttl">More</h2>
+    <p class="sub">Setup, on-ice scaling and the extras.</p>
+
+    <div class="card">
+      <h3><span class="bar"></span>🧊 On-ice days per week</h3>
+      <p class="small muted" style="margin:0 0 9px">Saturday is always your ice day. Add more as you ramp up — the gym plan trims leg &amp; conditioning volume automatically so you don't cook your legs.</p>
+      <div class="seg" id="iceSeg"></div>
+      <div class="small muted" id="iceSegDesc" style="margin-top:9px"></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="bar"></span>📆 Training block</h3>
+      <p class="small muted" style="margin:0 0 9px">4-week blocks: 3 build weeks → 1 deload. Pick where you are.</p>
+      <select class="txt" id="moreBlockSel" onchange="setBlock(this.value)"></select>
+      <div class="small dim" id="moreBlockDesc"></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="bar"></span>🏒 Saturday on-ice focus</h3>
+      <div class="small muted" id="iceFocusList"></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="bar"></span>🧠 The complete athlete</h3>
+      <div class="small muted">
+        <p style="margin:4px 0"><b>Sleep</b> — 8–9h, consistent. Your #1 recovery tool; protect it hardest before Saturday ice.</p>
+        <p style="margin:4px 0"><b>Fuel</b> — ~2 g/kg protein, carbs around training, creatine daily. Lean-gain surplus (+250–400 kcal) while you build.</p>
+        <p style="margin:4px 0"><b>Autoregulate</b> — loads are guides. Run to the RPE, not the ego. Week 4 is a real deload — take it.</p>
+        <p style="margin:4px 0"><b>Prehab is non-negotiable</b> — wrist (ECU), shoulder cuff, knees &amp; groin are woven in every week. Do them.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="bar"></span>☁️ Cloud sync</h3>
+      <div id="syncBox"></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="bar"></span>⚙️ Data</h3>
+      <button class="btn btn-ghost btn-sm" style="margin:4px 6px 4px 0" onclick="exportData()">⬇ Export backup</button>
+      <button class="btn btn-ghost btn-sm" style="margin:4px 6px 4px 0" onclick="document.getElementById('importFile').click()">⬆ Import backup</button>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importData(this)">
+      <button class="btn btn-ghost btn-sm" style="margin:4px 0" onclick="resetWeek()">Reset this week's ticks</button>
+      <p class="small dim" style="margin:9px 0 0">✓ Everything you log is saved on this device automatically — a refresh won't lose it. To move data to another phone/browser (or keep a safety copy), Export a backup and Import it on the other device.</p>
+    </div>
+    <p class="small dim" style="text-align:center;margin:16px 0">Hockey Training · built for Kamil 🏒</p>
+  </section>
+
+</div>
+
+<!-- WORKOUT PLAYER -->
+<div class="player" id="player">
+  <div class="pl-top">
+    <button class="x" onclick="closePlayer()">✕</button>
+    <div class="pl-prog">
+      <div style="display:flex;justify-content:space-between;font-size:12px"><b id="plTitle"></b><span class="muted" id="plCount"></span></div>
+      <div class="pbar"><i id="plBar" style="width:0"></i></div>
+    </div>
+  </div>
+  <div class="pl-body" id="plBody"></div>
+  <div class="pl-nav">
+    <button class="btn btn-ghost" id="plPrev" onclick="playerPrev()">← Prev</button>
+    <button class="btn btn-primary" id="plNext" onclick="playerNext()">Next →</button>
+  </div>
+</div>
+
+<!-- Rest timer -->
+<div class="rest" id="restBar">
+  <div class="inner">
+    <div class="t" id="restT">0:00</div>
+    <div class="lbl" id="restLbl">Rest</div>
+    <button onclick="addRest(15)">+15s</button>
+    <button onclick="stopRest()">Skip</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<!-- Tabs -->
+<nav class="tabbar"><div class="inner" id="tabInner"></div></nav>
+
+<script src="shift-catalog.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ==========================================================
+   HOCKEY TRAINING — interactive workout webapp
+   ========================================================== */
+const LS={get:(k,d)=>{try{const v=localStorage.getItem('ht_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+          set:(k,v)=>{try{localStorage.setItem('ht_'+k,JSON.stringify(v))}catch(e){}}};
+/* track data changes so cloud sync can push them (see SYNC module) */
+(function(){const _set=LS.set;LS.set=(k,v)=>{_set(k,v);
+  if(k==='state'||k==='logs'||k==='skillsLogs'||k==='customEx'||k==='ovr'||k==='prcount'||/^(pr_|tl_|hist_)/.test(k))onDataChanged();};})();
+
+/* ---------- exercise library ---------- */
+const EX = {
+  'iso-squat':{n:'Overcoming Iso Squat (rack pins)',cat:'strength',ic:'🛑',
+    cue:'Bar on pins just above parallel. Drive up into an immovable bar as hard as possible for the full count. <b>All-out intent</b>, then relax fully between reps. Almost no spinal fatigue — perfect for your back.'},
+  'iso-lunge':{n:'Overcoming Iso Split Squat (pins)',cat:'strength',ic:'🛑',
+    cue:'Split stance under pins. Push up into the bar with the front leg for the count. Ribs down, front shin vertical. Builds single-leg force at the skating joint angle.'},
+  'iso-bench':{n:'Overcoming Iso Bench (pins)',cat:'strength',ic:'🛑',
+    cue:'Bar on pins at sticking-point height. Press into it max effort for the count. Big pressing strength, low shoulder stress.'},
+  'trapbar':{n:'Trap-Bar Deadlift',cat:'strength',ic:'🏋️',
+    cue:'Chest up, push the floor away, snap the hips. Move the bar <b>fast</b> — a power pull, not a grind. Trap-bar keeps load off the lower back.'},
+  'splitsquat':{n:'B-stance / RFE Split Squat',cat:'strength',ic:'🦵',
+    cue:'Your carrying split squat. Heavy top reps, controlled down, drive the front heel. The big movement that feeds the jump contrast.'},
+  'splitjump':{n:'Split-Squat Jump',cat:'plyo',ic:'💥',
+    cue:'After the heavy split squat: switch feet in the air, land soft, max height. 3 crisp reps of potentiated power.'},
+  'rdl':{n:'Romanian Deadlift',cat:'strength',ic:'🍑',
+    cue:'Hinge, long spine, load the hamstrings. Hips back not down. Posterior-chain strength for your stride.'},
+  'nordic':{n:'Nordic Hamstring Curl',cat:'strength',ic:'🦵',
+    cue:'Lower as slowly as you can control, catch with the hands. The #1 hamstring-injury preventer. Progress by lowering slower/further.'},
+  'hipthrust':{n:'Hip Thrust',cat:'strength',ic:'🍑',
+    cue:'Chin tucked, ribs down, squeeze glutes hard for a full second at the top. Direct hip-extension power for skating.'},
+  'maxjump':{n:'Max-Effort Vertical Jump',cat:'plyo',ic:'⚡',
+    cue:'Full countermovement, arms drive, reach max height. Full recovery between reps. Add a light DB/vest on power weeks.'},
+  'broad':{n:'Broad Jump',cat:'plyo',ic:'⚡',
+    cue:'Explode horizontally, stick the landing. Horizontal power = acceleration & first-step. Compete with your own distance.'},
+  'latbound':{n:'Lateral Bound (skater)',cat:'plyo',ic:'⛸️',
+    cue:'Push off the outside leg, cover max distance sideways, stick and hold 1s. This IS the skating stride — huge transfer.'},
+  'bound':{n:'Alternating Bounds',cat:'plyo',ic:'🦘',
+    cue:'Exaggerated running leaps for distance — big air time, drive the knee, powerful arms. Elastic power for acceleration.'},
+  'sprint':{n:'Sprint — Acceleration',cat:'speed',ic:'🏃',
+    cue:'Push the ground behind you, positive shin angle, aggressive arms. <b>Full recovery</b>. Speed is a skill trained fresh — never conditioning.'},
+  'sled':{n:'Heavy Sled Push / March',cat:'speed',ic:'🛷',
+    cue:'Heavy load, long powerful strides, full leg extension. Horizontal force = acceleration. Lean in, drive. On a short runway, do shorter pushes and more rounds — and drag it back for the return (see Backward Sled Drag).'},
+  'sled-back':{n:'Backward Sled Drag',cat:'strength',ic:'🛷',
+    cue:'Face the sled and walk backwards dragging it — the return trip on a short runway, so no wasted space. Stay low with a big knee bend and lean back slightly, smooth continuous drag. Hammers the quads & VMO — brilliant knee-health work that pairs with your wall-sit / Spanish-squat focus.'},
+  'sled-lat':{n:'Lateral Sled Drag',cat:'speed',ic:'🛷',
+    cue:'Side-on to the sled, drag it sideways driving off the outside leg with a strong lateral hip push — then come back leading the other leg so both sides get loaded. This is the closest thing to the skating stride under resistance: frontal-plane hip abduction/adduction, exactly what powers your crossovers and stride. Stay low in an athletic stance. The most skating-specific sled movement you can do.'},
+  'proagility':{n:'Pro-Agility (5-10-5)',cat:'speed',ic:'↔️',
+    cue:'From a middle line, sprint 5 yd one way, plant on the outside foot, sprint 10 yd back the other way, plant, then 5 yd through the middle. Low hips on the cut, aggressive re-acceleration. Do both directions. This is the decel→reaccel hockey lives on.'},
+  'parachute':{n:'Parachute-Resisted Sprint',cat:'speed',ic:'🪂',
+    cue:'Strap on the chute and sprint near-max over ~20–40 m — the drag overloads your top-end speed and upright running power (the sled handles heavy acceleration; the chute handles resisted speed). For an overspeed effect, pop the belt / have a partner release it mid-run and finish the last 10 m free — feels like flying and teaches faster leg turnover.'},
+  'mbslam':{n:'Med-Ball Slam',cat:'core',ic:'💣',
+    cue:'Full overhead reach, whole-body slam down. Explosive trunk power. Every rep 100%.'},
+  'mbside':{n:'Med-Ball Rotational Side Throw',cat:'core',ic:'🌀',
+    cue:'Load the hip, whip through the trunk, throw hard into a wall. This is your shot power. Both sides.'},
+  'mbscoop':{n:'Med-Ball Rotational Scoop Throw',cat:'core',ic:'🌀',
+    cue:'Low-to-high diagonal throw, drive off the back hip. Rotational power for shooting & battles.'},
+  'pallof':{n:'Pallof Press (anti-rotation)',cat:'core',ic:'🧱',
+    cue:'Resist the cable pulling you into rotation — press out slow, brace hard. Protects your lower back far better than crunches.'},
+  'suitcase':{n:'Suitcase Carry',cat:'core',ic:'🧳',
+    cue:'Heavy one hand, walk tall, don\'t lean. Anti-lateral-flexion core + grip for a resilient trunk.'},
+  'deadbug':{n:'Dead Bug',cat:'core',ic:'🐞',
+    cue:'Low back glued to the floor, opposite arm/leg reach, exhale hard. The brace that saves your back.'},
+  'backext':{n:'Back Extension (endurance)',cat:'core',ic:'🔙',
+    cue:'Slow, controlled, squeeze glutes at the top — DON\'T hyperextend. The low-back endurance you asked for. Higher reps, add load slowly.'},
+  'sideplank':{n:'Side Plank',cat:'core',ic:'📏',
+    cue:'Straight line, hips high, brace the obliques. Lateral trunk endurance for skating posture.'},
+  'abwheel':{n:'Ab-Wheel Rollout',cat:'core',ic:'☸️',
+    cue:'Anti-extension ab STRENGTH — brace hard and DON\'T let your low back sag or arch. Roll out only as far as you can hold the brace. Knees to start, stand up to progress. The big one for real ab strength.'},
+  'hangingleg':{n:'Hanging Leg / Knee Raise',cat:'core',ic:'🧗',
+    cue:'Hang, tilt the pelvis and curl the knees/legs up — control the lower, no swinging. Lower-ab strength; straighten the legs to progress.'},
+  'hollow':{n:'Hollow-Body Hold',cat:'core',ic:'🌙',
+    cue:'Low back pinned to the floor, ribs down, arms & legs extended and hovering. Anti-extension endurance — the exact brace that protects your back. Tuck the knees to regress.'},
+  'plank':{n:'Front Plank',cat:'core',ic:'📋',
+    cue:'Straight line head-to-heels, squeeze glutes, brace abs, ribs down. Add time or a plate on the back to progress. Trunk endurance.'},
+  'birddog':{n:'Bird-Dog',cat:'core',ic:'🐦',
+    cue:'Opposite arm & leg reach long, hips level, slow and controlled. Low-back endurance & anti-rotation stability — gentle and safe for a cranky back.'},
+  'legraise':{n:'Lying Leg Raise',cat:'core',ic:'🦵',
+    cue:'On your back, pin the low back to the floor, raise straight legs then lower slow — no swinging, no arching. Bodyweight lower-ab strength; bend the knees to regress. Field/home friendly (no bar needed).'},
+  'copenhagen':{n:'Copenhagen Plank',cat:'prehab',ic:'🛡️',
+    cue:'Top leg on a bench, hold a side plank driving the adductor down. The best groin-injury insurance in hockey. Bend the knee to regress.'},
+  'adductor':{n:'Copenhagen Adduction / Slide',cat:'prehab',ic:'🛡️',
+    cue:'Controlled groin work through range. Keeps the adductors strong & healthy.'},
+  'calf':{n:'Standing Calf Raise',cat:'strength',ic:'🦶',
+    cue:'Full stretch at the bottom, big squeeze & pause at the top. Ankle stiffness = better skating push.'},
+  'tib':{n:'Tibialis Raise',cat:'prehab',ic:'🦶',
+    cue:'Heels down, pull the toes up against resistance. Balances the shin, protects knee & ankle — you asked for this.'},
+  'bench':{n:'Barbell / DB Bench Press',cat:'strength',ic:'💪',
+    cue:'Shoulder blades set, controlled down, drive up. Keep it in a pain-free range for your shoulder.'},
+  'landmine':{n:'Landmine Press',cat:'strength',ic:'🚀',
+    cue:'Press up and slightly in along the bar path. Shoulder-friendly pressing when overhead bugs the shoulder.'},
+  'landminerot':{n:'Landmine Rotation',cat:'core',ic:'🌀',
+    cue:'Swing the bar hip-to-hip, rotate through the trunk. Rotational power + control, easy on the back.'},
+  'pullup':{n:'Weighted Pull-Up / Chin-Up',cat:'strength',ic:'🧗',
+    cue:'Full hang to chin over the bar, control the descent. Add load as you get strong. Big for a healthy, strong upper body.'},
+  'row':{n:'Chest-Supported Row',cat:'strength',ic:'🚣',
+    cue:'Pull to the lower ribs, squeeze the mid-back. Chest-supported spares your lower back.'},
+  'incline':{n:'Incline DB Press',cat:'strength',ic:'💪',
+    cue:'30–45° bench, controlled, a full range your shoulder likes. Upper-chest + shoulder size.'},
+  'farmer':{n:'Farmer Carry',cat:'strength',ic:'🧺',
+    cue:'Heavy, walk tall & braced. Total-body strength, grip, trunk & traps — brutally hockey-useful.'},
+  'cuff':{n:'Band External Rotation (cuff)',cat:'prehab',ic:'🩹',
+    cue:'Elbow pinned to the side, rotate out slowly against the band. Rotator-cuff health — every upper day to stay out of the injury pattern.'},
+  'serratus':{n:'Serratus Wall Slide',cat:'prehab',ic:'🩹',
+    cue:'Forearms on the wall, slide up and reach through at the top. Healthy scap movement protects the shoulder.'},
+  'ytw':{n:'Y-T-W Raises',cat:'prehab',ic:'🩹',
+    cue:'Light/no weight, squeeze lower traps & rear delts through each shape. Bulletproofs the shoulder girdle.'},
+  'wrist-ecc':{n:'Wrist Extension Eccentric (ECU)',cat:'rehab',ic:'🖐️',
+    cue:'Light DB, curl the wrist up with help, lower <b>slowly</b> (3–4s). Rebuilds the ECU tendon. Mild discomfort ok, never sharp pain. Your key wrist rehab.'},
+  'wrist-uln':{n:'Ulnar Deviation Iso Hold',cat:'rehab',ic:'🖐️',
+    cue:'Light weight / hammer, wrist neutral, resist the pull toward the little-finger side. Isometrics calm a cranky ECU.'},
+  'wrist-curl':{n:'Wrist Flexion / Extension Curls',cat:'rehab',ic:'🖐️',
+    cue:'Light, full controlled range both directions. Balanced forearm strength around the healing tendon.'},
+  'wrist-supin':{n:'Weighted Supination / Pronation',cat:'rehab',ic:'🖐️',
+    cue:'Hammer or light bar, rotate palm up/down slowly. Forearm/wrist resilience for stickhandling & shooting.'},
+  'forearm-roller':{n:'Forearm Roller (roll-ups)',cat:'rehab',ic:'🧵',
+    cue:'Wind a light weight up on the roller and back down, wrists doing the work — go both directions (rolling toward you = flexion, away = extension). Brilliant forearm/wrist endurance & strength that carries to stick control and a healthy ECU. Keep it light while the tendon settles.'},
+  'wrist-holds':{n:'Wrist Iso Holds — 3 angles',cat:'rehab',ic:'🖐️',
+    cue:'Isometric holds against a light weight or band, ~20–30s at each of three positions: ulnar deviation (little-finger side), pronation (palm-down), and supination (palm-up). Position-specific tendon strength that calms the ECU. Mild discomfort ok, never sharp pain.'},
+  'wallsit':{n:'Wall Sit',cat:'rehab',ic:'🧱',
+    cue:'Thighs parallel, hold. The isometric knee builder you asked for — tendon-friendly, calms achy knees. Add load on the lap to progress.'},
+  'spanish':{n:'Spanish Squat',cat:'rehab',ic:'🧱',
+    cue:'Band behind the knees, sit back and hold/rep. Knee-tendon strength with almost no joint stress.'},
+  'stepdown':{n:'Eccentric Step-Down',cat:'rehab',ic:'🪜',
+    cue:'Slow lower off a step, knee tracking over the toe. Knee control & single-leg strength.'},
+  'hipmob':{n:'Hip Mobility Flow',cat:'mobility',ic:'🧘',
+    cue:'90/90s, adductor rockbacks, hip CARs, couch stretch. Skaters live in flexion — open the hips daily.'},
+  'anklemob':{n:'Ankle Mobility',cat:'mobility',ic:'🧘',
+    cue:'Knee-to-wall dorsiflexion, banded distractions. Better ankles = deeper knee bend = more skating power.'},
+  'tspine':{n:'T-Spine Rotation',cat:'mobility',ic:'🧘',
+    cue:'Open-book, thread-the-needle, quadruped rotations. Rotation for your shot and posture.'},
+  'z2bike':{n:'Zone-2 Bike (aerobic base)',cat:'conditioning',ic:'🚲',
+    cue:'Easy, nose-breathing pace — conversational. Builds the engine that recovers you between shifts & periods. 30 steady minutes.'},
+  'tabata':{n:'Bike Intervals — 10s on / 20s off',cat:'conditioning',ic:'🔥',
+    cue:'10s all-out, 20s easy spin. Your alactic-power engine — the exact rhythm of a shift. Hold the top-end power across all rounds.'},
+  'rsa':{n:'Repeat-Sprint Bike (shift sim)',cat:'conditioning',ic:'🔥',
+    cue:'~15–20s hard : 40s easy, mimicking a shift and bench recovery. Repeat-shift capacity.'},
+  'flush':{n:'Easy Aerobic Flush',cat:'conditioning',ic:'🚲',
+    cue:'Very easy spin to move blood and recover. Not training — flushing.'},
+  'ice-warm':{n:'On-Ice Warm-Up & Edges',cat:'ice',ic:'⛸️',
+    cue:'Edges, inside/outside, tight turns, transitions both ways. Wake up the feet before anything hard.'},
+  'ice-skate':{n:'Skating Power & Starts',cat:'ice',ic:'⛸️',
+    cue:'Explosive starts, crossover accelerations, hard stops both sides. Full-effort/full-recovery quality skating.'},
+  'ice-shoot':{n:'Shooting Reps',cat:'ice',ic:'🥅',
+    cue:'Wrist, snap, one-timers. Quick release & deception. High volume — shooting is a numbers game.'},
+  'ice-hands':{n:'Stickhandling & Puck Control',cat:'ice',ic:'🏒',
+    cue:'Tight hands, head up, protect & attack. Small-area control under pressure.'},
+  'ice-game':{n:'Small-Area Games / Compete',cat:'ice',ic:'🏒',
+    cue:'Battles, reads, transition. Where skills become game-speed hockey.'},
+  /* SLP Hockey Blueprint exercises */
+  'hipflexor':{n:'Banded SL Hip Flexor Drive',cat:'strength',ic:'🦵',
+    cue:'Stand holding a band anchored low, drive the knee up against resistance — hip flexor strength and activation. Key for stride mechanics and explosive first step. 2×10 each leg.'},
+  'sprint-prep':{n:'Sprint Prep Series',cat:'speed',ic:'🏃',
+    cue:'Dynamic sprint activation — A-skips, high knees, butt kicks, ankling, and leg swings. Primes the nervous system and hip flexors. Complete the full series as 1 round.'},
+  'tuck-jump':{n:'Tuck Jump',cat:'plyo',ic:'💥',
+    cue:'Jump and drive both knees toward your chest, land soft with bent knees. Builds explosive lower-body power and body control. Max intent every rep.'},
+  'sl-hop':{n:'Single Leg Hops',cat:'plyo',ic:'💥',
+    cue:'Hop continuously on one leg — push off hard, land stiff and immediately rebound. Builds single-leg reactive power that feeds your skating stride.'},
+  'res-sprint':{n:'Resisted Sprints',cat:'speed',ic:'🏃',
+    cue:'Short explosive 10-yard sprints against band or parachute resistance. Forward lean, hard arm drive, max intent. Full rest between reps — speed is a skill, never conditioning.'},
+  'tennis-sprint':{n:'Tennis Ball Reaction Sprints',cat:'speed',ic:'🎾',
+    cue:'Partner drops a tennis ball; react and sprint 15 yards to catch it before the second bounce. Trains first-step reaction speed and explosive acceleration off a cue — exactly what hockey demands.'},
+  'curved-sprint':{n:'Curved Sprints',cat:'speed',ic:'🏃',
+    cue:'Sprint along a curved path — develops skating-specific edge mechanics, lateral hip drive and speed through curves. Stay low through each arc and drive out of it.'},
+  'shuttle':{n:'Shuttle Conditioning',cat:'conditioning',ic:'🔁',
+    cue:'Short shuttle runs repeated 10×. Sprint to a line, decelerate, plant hard, sprint back. Builds the repeat-effort capacity you need to hold intensity shift after shift. Hold your pace across all rounds.'},
+  'bear-crawl':{n:'Bear Crawl Series',cat:'strength',ic:'🐻',
+    cue:'1×10yds each: forward bear crawl, backward bear crawl, lateral bear crawl, and bear slide-through (rotate and thread one leg under). Hips level, core braced throughout. Shoulder stability, hip coordination and total-body control.'},
+  'plyo-push':{n:'Plyometric Pushup',cat:'plyo',ic:'💥',
+    cue:'Lower under control, then explode off the floor with hands leaving the ground. Max intent every rep — upper-body reactive power. Clap optional.'},
+  'mb-chest':{n:'Med Ball Chest Pass',cat:'plyo',ic:'💣',
+    cue:'Chest pass into a wall as explosively as possible, catch and repeat. Trains horizontal pressing power — transfers to battles, puck possession and shot power.'},
+  'band-plyo':{n:'Band Assisted Plyometric Pushup',cat:'plyo',ic:'💥',
+    cue:'Band looped around your back assists the concentric — allows maximum speed and explosive intent. Fast down, explode up. Reactive upper-body power.'},
+  'incline-row':{n:'DB Incline Row',cat:'strength',ic:'🚣',
+    cue:'Chest flat on a 45° incline bench, pull the DBs to your lower ribs and squeeze the mid-back hard. Chest-supported takes the lower back out — pure upper-back and lat strength.'},
+  'zombie-press':{n:'DB Zombie Press',cat:'strength',ic:'💪',
+    cue:'Arms extended straight in front (zombie position), perform a floor or low-incline press. Trains the bottom range where most people are weakest and shoulders are most at risk — shoulder-safe horizontal pressing.'},
+  'face-pulls':{n:'Face Pulls',cat:'prehab',ic:'🩹',
+    cue:'Cable or band at face height, pull to your nose splitting the hands apart at the end — think "hands behind ears". Rear delt, external rotator and upper-trap health. Essential shoulder armour every upper body session.'},
+  'cable-rot':{n:'Cable Rotations',cat:'core',ic:'🌀',
+    cue:'Stand side-on to the cable, rotate through the trunk pulling the cable across your body — resist the return slowly. Rotational core strength that feeds your shot power and edge control.'},
+  'mb-skater':{n:'Med Ball Skater Jumps',cat:'plyo',ic:'⛸️',
+    cue:'Lateral hops from foot to foot while holding a med ball — the skating stride under load. Max lateral distance per bound, stick the landing for 1 second before rebounding. The most skating-specific plyo.'},
+  'diag-hops':{n:'Diagonal Hops',cat:'plyo',ic:'💥',
+    cue:'Hop forward-diagonally alternating left-right — mimics the skating stride angle through space. Stay explosive and controlled, landing with a braced core.'},
+  't-agility':{n:'T Agility Sprints',cat:'speed',ic:'↔️',
+    cue:'Sprint forward 10yds, shuffle left 5yds, shuffle all the way right 10yds, shuffle back to centre, backpedal to start — forming a T shape. Total change-of-direction agility in all planes. Both directions.'},
+  'lm-thrust':{n:'Landmine Thruster',cat:'strength',ic:'🚀',
+    cue:'Hold the landmine bar at shoulder height, squat deep, then drive up and press overhead in one explosive movement. Links lower and upper body power — total-body strength.'},
+  'band-ss-jump':{n:'Band Assisted Split Squat Jump',cat:'plyo',ic:'💥',
+    cue:'Band overhead assists the jump out of the split squat position — allows max explosive intent at the bottom range. Trains the reactive power needed for first-step acceleration from a skating stance.'},
+  'mb-toss':{n:'MB Side Slam to Side Toss',cat:'core',ic:'🌀',
+    cue:'Slam the ball to one side with full rotation, scoop it back up and toss it upward on the same or opposite side. Explosive rotation from multiple angles — builds the rotational power behind your shot.'},
+  'kb-plank':{n:'KB Plank Drag',cat:'core',ic:'🏋️',
+    cue:'Plank position, drag a kettlebell from one side to the other under your chest with the opposite hand — resist rotating throughout. Anti-rotation core strength; the kind that holds your posture in battles.'},
+  'side-bends':{n:'Side Bends',cat:'core',ic:'📏',
+    cue:'Hold a DB or KB in one hand, bend sideways and control the return against the weight. Lateral trunk strength — the side of your core that takes hits in battles and stabilises your skating posture under fatigue.'},
+  'mob-series':{n:'Full Body Mobility Series',cat:'mobility',ic:'🧘',
+    cue:'2 rounds: Ankle flexion × 5/side · Tib stretch × 5/side · Ankle CARs × 5/side · Pigeon pushup × 5/side · Deep Cossack squat × 5/side · Hip CARs × 5/side · Groin rocks + T-spine rotation × 5/side · Cat/Camel × 10 · Y-T-A raises × 10 each · Shoulder butterflies × 5. Non-negotiable on recovery days.'},
+  'hand-eye':{n:'Hand-Eye Coordination Drills',cat:'skills',ic:'🎯',
+    cue:'5–10 min: juggle a tennis ball against a wall (build from 1 to 2 to 3 balls), reaction catches, or any hand-eye drill of your choice. Even 5 min a day compounds over a season — do it before your main skills work.'},
+  /* hypertrophy & bodybuilding accessories */
+  'incline-db':{n:'Incline DB Press',cat:'upper',ic:'📈',
+    cue:'Bench at 30–45°. Full stretch at the bottom, drive up and in. Elbows at 45° to the torso — protects the shoulder while hitting upper chest.'},
+  'cable-fly':{n:'Cable Fly',cat:'upper',ic:'🔄',
+    cue:'Cables at chest height. Arms slightly bent throughout — arc, not a press. Squeeze the pecs hard at the top, keep scapulae retracted.'},
+  'lat-raise':{n:'Lateral Raise',cat:'shoulders',ic:'🙌',
+    cue:'Slight forward lean, lead with the elbow. Think "pour water out of a jug" at the top. 2–3s negative. Builds the shoulder width that protects you in battles.'},
+  'rear-fly':{n:'Rear Delt Fly',cat:'shoulders',ic:'🦋',
+    cue:'Hinge forward, thumbs pointing down. Sweep arms out and back, squeezing rear delts — no momentum. Critical for shoulder health and pulling power.'},
+  'db-curl':{n:'DB Curl',cat:'arms',ic:'💪',
+    cue:'Full supination as you curl — pinky up at the top. Lower slowly. No swinging.'},
+  'hammer-curl':{n:'Hammer Curl',cat:'arms',ic:'🔨',
+    cue:'Neutral grip throughout. Hits the brachialis hard — adds arm thickness and forearm strength in a hockey-relevant position.'},
+  'tricep-pd':{n:'Tricep Pushdown',cat:'arms',ic:'⬇️',
+    cue:'Elbows pinned to sides — don\'t let them drift forward. Lock out fully at the bottom. Rope or straight bar.'},
+  'dips':{n:'Tricep Dips',cat:'arms',ic:'💺',
+    cue:'Upright torso for tris, slight forward lean for chest. Lock out at the top. Add a dip belt when bodyweight gets easy.'},
+  'leg-curl':{n:'Leg Curl',cat:'lower',ic:'🦵',
+    cue:'Machine or lying setup. Full range, pause at the top, 2s eccentric. Isolates hamstrings — decelerates the skating stride and protects the knee.'},
+  /* off-ice skill work */
+  'sk-stick':{n:'Stickhandling',cat:'skills',ic:'🏒',
+    cue:'Toe drags, wide dekes, figure-8s and around obstacles with a ball or puck. Head up, hands away from the body, both forehand & backhand. Use-it-or-lose-it — get daily touches.'},
+  'sk-quick':{n:'Quick Hands',cat:'skills',ic:'⚡',
+    cue:'Small, rapid touches as fast as you can while keeping control. Builds hand speed for tight-area puck protection and dekes.'},
+  'sk-shoot':{n:'Shooting Reps (off-ice)',cat:'skills',ic:'🥅',
+    cue:'Wrist, snap & one-timers into a net or target. Prioritise a quick, deceptive release and accuracy (pick corners) over raw power. High volume — shooting is a numbers game.'},
+  'sk-pass':{n:'One-Touch Passing',cat:'skills',ic:'🎯',
+    cue:'Give-and-go off a rebounder or wall, forehand & backhand. Soft hands to receive, firm accurate return. Trains the one-touch game.'},
+  'sk-react':{n:'Reaction & Vision',cat:'skills',ic:'👁️',
+    cue:'React to an external cue — partner call-outs, ball drops off a wall, or a reaction-light app — then handle/move accordingly. Trains processing speed and heads-up play.'},
+  'sk-tennis':{n:'Tennis-Ball Coordination',cat:'skills',ic:'🎾',
+    cue:'Bounce/juggle tennis balls against a wall, progressing 1 → 2 → 3 balls as you smooth out. Big hand-eye, rhythm and peripheral-vision builder.'},
+  'sk-bosu':{n:'BOSU Balance',cat:'skills',ic:'🔵',
+    cue:'Single- and double-leg balance holds on the BOSU (both flat and dome side). Soft knee, quiet foot, braced trunk — ankle/knee stability for skating.'},
+  'sk-bosu-ball':{n:'BOSU + Ball Combo',cat:'skills',ic:'🤹',
+    cue:'Balance on the BOSU while bouncing/catching a tennis ball off a wall. Coordination and reaction under instability — carries straight to balance in traffic.'},
+};
+
+function it(ex,scheme,load,note,wave){return {ex,scheme,load:load||'',note:note||'',wave:wave||null}}
+function G(kind,rest,items,tag){return {kind,rest,items,tag:tag||''}}
+
+const WEEK = {
+  mon:{name:'Upper Pull + Shoulder',load:'big',est:'55–65 min',
+    intro:'Pull-focused upper session — only shown if Monday ice is cancelled. Distinct from Wednesday (which is push-dominant). Heavy rows, chin-ups, shoulder health and rotational power. Nothing lower-body so legs stay fresh for the ice that usually runs Monday.',
+    groups:[
+      G('straight','',[ it('bear-crawl','1 round','fwd/back · lateral · slide-through','10 yds each direction. Shoulder + core movement prep.') ]),
+      G('superset','2 min',[
+        it('pullup','4 × 5','explosive pull, control down','Bar speed up — this is power, not grinding.',{a:['4×5','4×5','4×5 +load','2×5'],b:['3×5 +load','4×5 +load','4×5 +load','2×4'],c:['4×6','5×5','5×5','2×5']}),
+        it('mb-toss','3 × 4','side slam → chest toss','Rotational + horizontal power.',),
+      ],'Pull power'),
+      G('straight','90s',[ it('row','3 × 8 / side','heavy DB or cable','Elbow high, full scapular retraction.',{a:['3×8','3×8','4×8','2×8'],b:['3×6','3×8','4×6','2×6'],c:['3×10','4×10','4×10','2×8']}) ]),
+      G('superset','60s',[
+        it('ytw','3 × 12','light plate or band','Y = raise arms overhead; T = spread wide; W = pull elbows in.',{a:['3×12','3×12','3×12','2×10'],b:['3×12','3×12','3×12','2×10'],c:['3×12','3×15','3×15','2×10']}),
+        it('face-pulls','3 × 15','cable or band','External rotation, squeeze at the back.',),
+      ],'Shoulder health'),
+      G('straight','60s',[ it('landminerot','3 × 8 / side','hips still, rotate through the thoracic','Rotational strength — carries over to shot power.',{a:['3×8','3×8','4×8','2×8'],b:['3×8','3×8','4×8','2×6'],c:['3×10','3×10','4×10','2×8']}) ]),
+      G('straight','60s',[ it('farmer','3 × 20m','heavy DBs','Packed shoulders, tall posture, grip it hard.',{a:['3×20m','3×20m','4×20m','2×20m'],b:['3×20m','3×20m','4×20m','2×20m'],c:['3×25m','4×20m','4×25m','2×20m']}) ]),
+      G('circuit','minimal',[
+        it('hand-eye','5–10 min','','Juggling · wall bounces — warm your hands up before ice.'),
+        it('sk-stick','10 min','light & loose','Quick, easy stickhandling — activation only, nothing taxing.'),
+      ],'Skills — light pre-ice activation 🏒'),
+    ]},
+  tue:{name:'Speed & Agility I',load:'mixed',est:'55–70 min',
+    intro:'SLP Blueprint — speed day. Jumps and sprint work done completely fresh. Stickhandling skills follow while your CNS is still firing; hands are loose after sprinting. Field/track or any open space.',
+    groups:[
+      G('straight','',[ it('hipflexor','2 × 10','each leg','Hip flexor activation before sprinting.') ]),
+      G('straight','',[ it('sprint-prep','1 × 1 (full series)','','A-skips · high knees · butt kicks · ankling · leg swings.') ]),
+      G('circuit','full recovery',[
+        it('broad','3 × 5','max distance','Repeat broad jumps — horizontal power.',{a:['3×5','3×5','4×5','2×5'],b:['3×5','4×5','4×5','2×5'],c:['3×5','3×5','4×5','2×4']}),
+        it('tuck-jump','3 × 5','explosive','Knees to chest, land soft.',{a:['3×5','3×5','4×5','2×4'],b:['3×5','4×5','4×5','2×4'],c:['3×5','3×5','4×5','2×4']}),
+        it('sl-hop','3 × 5 / leg','reactive','Stick the landing.',{a:['3×5','3×5','4×5','2×4'],b:['3×5','3×5','4×5','2×4'],c:['3×5','3×5','4×5','2×4']}),
+      ],'Plyometrics'),
+      G('straight','full recovery',[ it('res-sprint','4 × 10 yds','banded / parachute','Max intent, full rest.',{a:['4×10yds','5×10yds','6×10yds','3×10yds'],b:['4×10yds','5×10yds','6×10yds','3×10yds'],c:['4×10yds','4×10yds','5×10yds','3×10yds']}) ]),
+      G('straight','full recovery',[ it('tennis-sprint','6 × 15 yds','partner drops ball','Reaction-first speed.',{a:['6×1','7×1','8×1','4×1'],b:['6×1','7×1','8×1','4×1'],c:['5×1','6×1','6×1','4×1']}) ]),
+      G('straight','30s between',[ it('curved-sprint','6 × 20 yds','curved path','Low and fast through the curve.',{a:['6×1','7×1','8×1','4×1'],b:['6×1','7×1','8×1','4×1'],c:['5×1','6×1','6×1','4×1']}) ]),
+      G('straight','conditioning',[ it('shuttle','10 × 1','short shuttles','Hold your pace all the way through.',{a:['10×1','10×1','12×1','6×1'],b:['10×1','12×1','12×1','6×1'],c:['8×1','10×1','10×1','6×1']}) ]),
+      G('circuit','minimal',[
+        it('hand-eye','5–10 min','before skills','Juggling · wall bounces.'),
+        it('sk-stick','15 min','pick 3–5 drills','Head up, both forehand & backhand. Toe drags, dekes, figure-8s.'),
+      ],'Skills — Stickhandling focus 🏒'),
+    ]},
+  wed:{name:'Upper Strength + Aerobic',load:'big',est:'75–90 min',
+    intro:'SLP Blueprint — upper body strength and power. Bear crawl activation, then pressing and pulling strength with plyometric intent. Wrist rehab follows directly after upper work while the forearms are warm. Aerobic bike conditioning finishes the session. Shooting skills: arms are loaded, so practising shot mechanics under fatigue builds resilience.',
+    groups:[
+      G('straight','',[ it('bear-crawl','1 round','fwd/back · lateral · slide-through','10 yds each direction. Movement prep.') ]),
+      G('circuit','90s',[
+        it('plyo-push','3 × 5','explosive','Hands off the floor.',{a:['3×5','3×5','4×5','2×5'],b:['3×5','3×5','4×5','2×4'],c:['3×5','4×5','4×5','2×4']}),
+        it('mb-chest','3 × 5','into wall','Max intent chest pass.',{a:['3×5','3×5','4×5','2×5'],b:['3×5','3×5','4×5','2×4'],c:['3×5','4×5','4×5','2×4']}),
+        it('band-plyo','3 × 5','band overhead','Fast and explosive.',{a:['3×5','3×5','4×5','2×4'],b:['3×5','3×5','4×5','2×4'],c:['3×5','3×5','4×5','2×4']}),
+      ],'Upper power'),
+      G('straight','2 min',[ it('bench','3 × 5','close grip','Upper chest + tricep power.',{a:['3×5','3×5','4×5','2×5'],b:['3×5','4×5','4×5','3×5'],c:['3×6','3×8','4×6','2×6']}) ]),
+      G('superset','90s',[
+        it('incline-row','3 × 8','chest on bench','Pull to lower ribs, squeeze mid-back.',{a:['3×8','3×8','4×8','2×8'],b:['3×8','4×8','4×8','3×8'],c:['3×10','4×10','4×10','2×10']}),
+        it('zombie-press','3 × 8','arms extended','Bottom-range press.',{a:['3×8','3×8','4×8','2×8'],b:['3×8','3×8','4×8','2×8'],c:['3×10','3×10','4×10','2×8']}),
+        it('face-pulls','3 × 15','band or cable','Rear delt & rotator cuff health.',),
+      ],'Strength pull + push'),
+      G('superset','60s',[
+        it('farmer','2 × 20 yds','single arm','Anti-lateral trunk — walk tall.',{a:['2×20yds','2×20yds','3×20yds','1×20yds'],b:['2×20yds','2×20yds','3×20yds','1×20yds'],c:['2×20yds','3×20yds','3×20yds','2×20yds']}),
+        it('cable-rot','2 × 10 / side','controlled','Rotational core.',),
+      ],'Carries + rotation'),
+      G('circuit','45s',[
+        it('forearm-roller','2 × up & down','light','Both directions — flexion & extension.',),
+        it('wrist-holds','3 × 25s','1 per angle','Ulnar dev · pronation · supination. ECU prehab.',),
+      ],'Wrist & forearm rehab (post upper)'),
+      G('straight','conditioning',[ it('z2bike','aerobic capacity','5×(2min hard 75–85% / 1min easy) → 4×(15s sprint 100% / 45s easy) → 5min cooldown','Block 1: aerobic power. Block 2: alactic sprint. Controlled cooldown.',{a:['full protocol','full protocol','full protocol','block 1 only'],b:['full protocol','full protocol','full protocol','block 1 only'],c:['full protocol','full protocol','full protocol','block 1 only']}) ]),
+      G('circuit','minimal',[
+        it('hand-eye','5–10 min','before skills','Juggling · wall bounces.'),
+        it('sk-shoot','15 min','pick 3–5 drills','Push & shoot · inside/outside foot · backhand · snapshot. Quick release, pick corners.'),
+      ],'Skills — Shooting focus 🥅'),
+    ]},
+  thu:{name:'Full Body Strength + Sprint',load:'big',est:'75–90 min',lower:true,
+    intro:'SLP Blueprint — the main strength session. Lands on Thursday so your legs have 2 full days before Saturday ice. Lower power, pulling and trunk work in one block, then repeat-sprint bike conditioning. Brief hand-eye to finish — hands aren\'t affected by leg work.',
+    groups:[
+      G('straight','',[ it('bear-crawl','1 round','fwd/back · lateral · slide-through','10 yds each direction. Movement prep.') ]),
+      G('superset','90s',[
+        it('lm-thrust','2 × 5','landmine bar','Lower-to-upper total-body power.',{a:['2×5','2×5','3×5','1×5'],b:['2×5','2×5','3×5','1×5'],c:['2×5','3×5','3×5','2×5']}),
+        it('rdl','2 × 8','single leg emphasis','Hinge and load the hamstring.',{a:['2×8','2×8','3×8','1×8'],b:['2×8','2×8','3×8','1×8'],c:['2×8','2×10','3×8','2×8']}),
+      ],'Power block'),
+      G('superset','2 min',[
+        it('splitsquat','3 × 5 / leg','heavy','Drive through the front heel.',{a:['3×5','3×5','4×5','2×5'],b:['3×4','3×5','3×5','2×4'],c:['3×8','4×8','4×8','2×8']}),
+        it('band-ss-jump','3 × 5 / leg','band overhead','Explosive out of the split squat.',),
+      ],'Lower strength'),
+      G('superset','90s',[
+        it('pullup','3 × 5','bodyweight → add load','Full hang, chin over the bar.',{a:['3×5','3×5','3×5 +load','2×5'],b:['3×4 +load','3×5 +load','4×5 +load','2×4'],c:['3×8','4×8','4×8','2×8']}),
+        it('mb-toss','3 × 3','explosive both sides','Side slam → side toss. Rotational power.',),
+      ],'Pulling + rotational power'),
+      G('circuit','60s',[
+        it('kb-plank','3 × 8','across the body','Resist rotation.',{a:['3×8','3×8','4×8','2×8'],b:['3×8','3×8','4×8','2×8'],c:['3×8','3×10','4×8','2×8']}),
+        it('side-bends','3 × 12 / side','DB or KB','Lateral trunk strength.',),
+        it('backext','3 × 12','bodyweight','Low-back endurance — no hyperextension.',{a:['3×12','3×12','4×12','2×12'],b:['3×12','3×12','4×12','2×12'],c:['3×15','4×15','4×15','2×12']}),
+      ],'Core & trunk'),
+      G('straight','conditioning',[ it('rsa','repeat sprint ability','5min warmup → 6×(15s hard 100% / 90s easy) → 5min cooldown','Max effort every sprint. Weekly anaerobic conditioning hit.',{a:['full protocol','full protocol','full protocol','warmup + 4 rounds'],b:['full protocol','full protocol','full protocol','warmup + 4 rounds'],c:['full protocol','full protocol','full protocol','warmup + 4 rounds']}) ]),
+      G('circuit','minimal',[
+        it('hand-eye','5–10 min','','Juggling · wall bounces — hands stay sharp even on a legs day.'),
+      ],'Hand-eye 🎯'),
+    ]},
+  fri:{name:'Speed & Agility II',load:'mixed',est:'55–70 min',
+    intro:'SLP Blueprint — second speed day. Skating-pattern jumps (skater bounds, diagonal hops), 5-10-5 and T-agility for multi-directional change-of-direction. If ice falls on Friday, this session can be skipped or cut to the skills block only — ice replaces the speed work.',
+    groups:[
+      G('straight','',[ it('hipflexor','2 × 10','each leg','Hip flexor drive — prime the stride.') ]),
+      G('straight','',[ it('sprint-prep','1 × 1 (full series)','','Same dynamic warm-up as Tuesday.') ]),
+      G('circuit','full recovery',[
+        it('mb-skater','2 × 5','lateral bounds','Max distance, stick the landing 1s.',{a:['2×5','3×5','3×5','2×4'],b:['2×5','3×5','3×5','2×4'],c:['2×5','2×5','3×5','2×4']}),
+        it('diag-hops','2 × 5','alternating','Forward-diagonal — skating angle.',{a:['2×5','3×5','3×5','2×4'],b:['2×5','3×5','3×5','2×4'],c:['2×5','2×5','3×5','2×4']}),
+        it('latbound','2 × 5 / side','stick landings','Skating stride — lateral reactive power.',{a:['2×5','3×5','3×5','2×4'],b:['2×5','3×5','3×5','2×4'],c:['2×5','2×5','3×5','2×4']}),
+      ],'Plyometrics — skating patterns'),
+      G('straight','full recovery',[ it('sprint','4 × 10 yds','max acceleration','Full rest between.',{a:['4×1','5×1','5×1','3×1'],b:['4×1','5×1','6×1','3×1'],c:['4×1','4×1','5×1','3×1']}) ]),
+      G('straight','full recovery',[ it('proagility','6 × 1','5-10-5 both directions','Low hips on the cut.',{a:['6×1','6×1','8×1','4×1'],b:['6×1','6×1','8×1','4×1'],c:['6×1','6×1','6×1','4×1']}) ]),
+      G('straight','30s between',[ it('t-agility','6 × 1','T drill — fwd/shuffle L-R/backpedal','Both directions.',{a:['6×1','6×1','8×1','4×1'],b:['6×1','6×1','8×1','4×1'],c:['6×1','6×1','6×1','4×1']}) ]),
+      G('straight','conditioning',[ it('shuttle','10 × 1','short shuttles','Hold effort across all rounds.',{a:['10×1','10×1','12×1','6×1'],b:['10×1','12×1','12×1','6×1'],c:['8×1','10×1','10×1','6×1']}) ]),
+      G('circuit','minimal',[
+        it('hand-eye','5–10 min','before skills','Juggling · wall bounces.'),
+        it('sk-shoot','15 min','pick 3–5 drills','Push & shoot · inside/outside foot · backhand. Quick release, pick corners.'),
+      ],'Skills — Shooting focus 🥅'),
+    ]},
+  sat:{name:'Upper Bodybuilding + Ice',load:'big',est:'70–80 min gym · 60–75 min ice',
+    intro:'Morning upper bodybuilding (chest, shoulders, arms — pump session) then ice later. Higher reps, shorter rest, feel it. Wrist rehab at the end before you skate.',
+    groups:[
+      G('straight','',[ it('mob-series','1 round','5 reps each exercise · upper focus','Shoulder butterflies · Y-T-A raises · T-spine rotations · band pull-aparts. Wake up the upper body.') ]),
+      G('superset','75s',[
+        it('incline-db','4 × 10','moderate-heavy DB','Full stretch at the bottom — don\'t rush the eccentric.',{a:['4×10','4×10','4×12','2×8'],b:['4×10','4×12','4×12','2×10'],c:['4×12','4×12','5×10','2×10']}),
+        it('cable-fly','3 × 12','cables at chest height','Squeeze at the top, hold 1s.',{a:['3×12','3×12','4×12','2×10'],b:['3×12','3×15','4×12','2×10'],c:['3×15','4×12','4×15','2×10']}),
+      ],'Chest'),
+      G('superset','60s',[
+        it('lat-raise','4 × 15','light-moderate DB','Lead with the elbow, 2s negative. Go lighter than you think.',{a:['4×15','4×15','4×20','2×12'],b:['4×15','4×15','5×15','2×12'],c:['4×20','5×15','5×20','2×15']}),
+        it('rear-fly','3 × 15','DB hinge or cable','Squeeze the rear delts — key for shoulder health and shot power.',{a:['3×15','3×15','4×15','2×12'],b:['3×15','3×15','4×15','2×12'],c:['3×20','4×15','4×20','2×15']}),
+      ],'Shoulders'),
+      G('superset','60s',[
+        it('db-curl','3 × 12','each arm','Full supination at the top. Strict — no swinging.',{a:['3×12','3×12','4×12','2×10'],b:['3×12','3×15','4×12','2×10'],c:['3×15','4×12','4×15','2×10']}),
+        it('hammer-curl','3 × 12','neutral grip DB','Brachialis + brachioradialis — builds arm thickness.',{a:['3×12','3×12','4×12','2×10'],b:['3×12','3×15','4×12','2×10'],c:['3×15','4×12','4×15','2×10']}),
+      ],'Biceps'),
+      G('superset','60s',[
+        it('tricep-pd','3 × 12','cable, rope or bar','Elbows pinned. Lock out hard at the bottom.',{a:['3×12','3×12','4×12','2×10'],b:['3×12','3×15','4×12','2×10'],c:['3×15','4×12','4×15','2×10']}),
+        it('dips','3 × failure','BW → add weight','Upright torso. Lock out at the top. Add load when >12 reps feels easy.',{a:['3×fail','3×fail','3×fail +load','2×fail'],b:['3×fail','3×fail +load','3×fail +load','2×fail'],c:['3×fail','3×fail','4×fail','2×fail']}),
+      ],'Triceps'),
+      G('circuit','45s',[
+        it('wrist-ecc','3 × 12','3–4s down','ECU tendon loading — your most important wrist work.',),
+        it('wrist-uln','3 × 20s','','Ulnar deviation iso hold.',),
+      ],'Wrist rehab 🩹'),
+      G('straight','',[ it('ice-warm','8–10 min','','Edges & transitions.') ]),
+      G('straight','full recovery',[ it('ice-skate','6–8 starts','max','Explosive starts & crossovers.') ]),
+      G('straight','',[ it('ice-shoot','40–60 shots','quick release','Wrist / snap / one-timers.') ]),
+      G('straight','',[ it('ice-hands','10 min','head up','Tight control under pressure.') ]),
+      G('straight','',[ it('ice-game','remaining','compete','Small-area games / battles.') ]),
+    ]},
+  sun:{name:'Lower Hypertrophy',load:'big',est:'60–70 min',
+    intro:'Lower hypertrophy — higher reps, full range, pump the legs. Complements Thursday\'s power work: Thu builds strength and speed, Sunday builds size and volume. Ankle prehab at the end.',
+    groups:[
+      G('straight','',[ it('hipflexor','2 × 10','each leg','Hip flexor activation — prime the stride before loading the legs.') ]),
+      G('straight','2 min',[
+        it('splitsquat','4 × 10 / leg','moderate-heavy DB','Full depth, pause at the bottom. Hypertrophy range — feel every rep.',{a:['4×10','4×10','4×12','2×8'],b:['4×10','4×12','4×12','2×10'],c:['4×12','4×12','5×10','2×10']}),
+      ],'Main — quads & glutes'),
+      G('superset','90s',[
+        it('rdl','3 × 12','DB or bar, single leg emphasis','Slow eccentric, feel the hamstring stretch. Not a deadlift — hinge and load.',{a:['3×12','3×12','4×10','2×10'],b:['3×10','3×12','4×10','2×10'],c:['3×12','4×12','4×12','2×10']}),
+        it('hipthrust','3 × 15','bar or DB across hips','Full hip extension, squeeze glutes at the top. 1s pause.',{a:['3×15','3×15','4×15','2×12'],b:['3×12','3×15','4×12','2×12'],c:['3×15','4×15','4×15','2×12']}),
+      ],'Posterior chain — hamstrings & glutes'),
+      G('superset','75s',[
+        it('leg-curl','3 × 12','machine or lying','2s eccentric. Full range — pause at the top.',{a:['3×12','3×12','4×12','2×10'],b:['3×12','3×15','4×12','2×10'],c:['3×15','4×12','4×15','2×10']}),
+        it('calf','4 × 20','single leg on a step','Full range — all the way down, all the way up. Slow.',{a:['4×20','4×20','5×20','2×15'],b:['4×20','4×20','5×20','2×15'],c:['4×25','5×20','5×25','2×20']}),
+      ],'Hamstrings + calves'),
+      G('superset','60s',[
+        it('pallof','3 × 10 / side','moderate band','Anti-rotation — braced posture under load.',{a:['3×10','3×10','4×10','2×8'],b:['3×10','3×10','4×10','2×8'],c:['3×12','3×12','4×12','2×10']}),
+        it('side-bends','3 × 15 / side','DB or KB','Lateral trunk — full range, controlled.',),
+      ],'Core finisher'),
+      G('circuit','light',[
+        it('tib','3 × 15','','Shin & ankle health.',),
+        it('anklemob','2 × 10 / side','','Ankle dorsiflexion.',),
+      ],'Ankle prehab'),
+    ]},
+};
+const DAYS=['mon','tue','wed','thu','fri','sat','sun'];
+const DAYLABEL={mon:'Mon',tue:'Tue',wed:'Wed',thu:'Thu',fri:'Fri',sat:'Sat',sun:'Sun'};
+
+/* standalone daily off-ice skills session (not tied to a weekday) */
+const SKILLS={name:'Daily Skills',load:'skill',est:'12–18 min',
+  intro:'Off-ice touches — do this most days (evenings are perfect). Keeps your hands, shot & coordination sharp between ice sessions. Short by design; rotate the balance block in a few times a week.',
+  groups:[
+    G('circuit','minimal',[
+      it('sk-stick','5 min','ball or puck','Toe drags, wide dekes, figure-8s, around obstacles — head up.'),
+      it('sk-quick','3 × 30s','fast & tight','Quick hands — small sharp touches, as fast as you can control.'),
+    ],'Stickhandling'),
+    G('straight','',[ it('sk-shoot','40–60 shots','quick release','Into a net/target. Work the release & accuracy, not just power.') ]),
+    G('superset','',[
+      it('sk-pass','3 × 20','rebounder / wall','One-touch give-and-go, forehand & backhand.'),
+      it('sk-react','3 × 30s','','Partner call-outs, ball drops, or a reaction app — react & move.'),
+    ],'Passing & reaction'),
+    G('circuit','',[
+      it('sk-tennis','3–5 min','1 → 2 → 3 balls','Bounce/juggle against a wall; build from 1 to 3 balls as you smooth out.'),
+      it('sk-bosu','3 × 40s','','Single- & double-leg balance holds on the BOSU.'),
+      it('sk-bosu-ball','3 × 30s','','Balance on the BOSU while bouncing/catching a tennis ball.'),
+    ],'Coordination & balance · rotate 2–3×/wk'),
+  ]};
+
+const BLOCKS=[
+  {k:'a',name:'Block A · Power-Strength Base',weeks:4,emphasis:'Build the foundation — heavy iso strength, trap-bar power, and your jump/med-ball engine. Highest general volume.'},
+  {k:'b',name:'Block B · Speed-Power',weeks:4,emphasis:'Convert strength to speed — lighter/faster bar speed (5×3, 6×2), more sprint, sled & jump volume, denser 10/20 intervals. Iso trimmed to redirect into explosive output.'},
+  {k:'c',name:'Block C · Strength-Size',weeks:4,emphasis:'Add muscle & top-end strength — higher reps (6–10) and accessory volume, heavier compounds (up to 88%), sprint/jump dialled to maintenance so you can recover and grow.'},
+];
+const WEEK_LABELS=['Week 1 · Build','Week 2 · Build','Week 3 · Peak','Week 4 · Deload'];
+
+let ST = LS.get('state',{block:'a',week:1,iceDays:2});
+function saveST(){LS.set('state',ST)}
+
+const ICE_MAP={
+  1:{days:['sat'],trim:0,desc:'Saturday ice only. Full SLP gym + sprint volume Tue–Fri.'},
+  2:{days:['mon','sat'],trim:0,desc:'Mon + Sat ice — your fixed days. Full SLP gym Tue–Fri.'},
+  3:{days:['mon','fri','sat'],trim:0,desc:'Mon + Fri + Sat. Friday speed session swapped for ice — skip the gym Fri if skating.'},
+  4:{days:['mon','fri','sat'],trim:1,desc:'Mon + Fri + Sat — 3 skates. Tue/Thu gym volume eased slightly for density.'},
+};
+function iceInfo(){return ICE_MAP[ST.iceDays]||ICE_MAP[1]}
+function isIceDay(day){
+  if(day==='mon') return true;  // always ice — heavy on-ice day regardless of setting
+  if(day==='sun') return false; // always gym/recovery — never replaced by ice
+  return iceInfo().days.indexOf(day)>=0;
+}
+
+function sessionFor(day){
+  if(day==='mon') return {name:'Rest + Ice',load:'recover',est:'ice only',ice:true,
+    intro:'Rest day — no gym. Ice this evening is your session. Use the morning to recover: walk, eat well, get off your feet. Let the week\'s training absorb.',
+    groups:[
+      G('straight','',[ it('ice-warm','8–10 min','','Edges & transitions.') ]),
+      G('straight','full recovery',[ it('ice-skate','6–8 starts','max','Explosive starts & crossovers.') ]),
+      G('straight','',[ it('ice-shoot','40–60 shots','quick release','Wrist / snap / one-timers.') ]),
+      G('straight','',[ it('ice-hands','10 min','head up','Tight control under pressure.') ]),
+      G('straight','',[ it('ice-game','remaining','compete','Small-area games / battles.') ]),
+    ]};
+  if(isIceDay(day) && day!=='sat'){
+    return {name:'On-Ice',load:'ice',est:'50–70 min',ice:true,
+      intro:'Ice session. No gym today — skating covers your speed, conditioning and skills work.',
+      groups:WEEK.sat.groups.slice(6)}; // ice groups only (skip the morning gym block)
+  }
+  return WEEK[day]; // sat → WEEK.sat (gym + ice), sun → WEEK.sun (always bodybuilding)
+}
+function wIdx(){return (ST.week-1)}
+function isDeload(){return ST.week===4}
+function targetFor(item){
+  const w=item.wave;
+  if(w){
+    const arr=Array.isArray(w)?w:(w[ST.block]||w.a); /* per-block wave or shared array */
+    if(arr&&arr[wIdx()])return arr[wIdx()];
+  }
+  if(isDeload())return item.scheme+' · deload';
+  return item.scheme;
+}
+
+/* ---------- NAV ---------- */
+const TABS=[
+  {id:'today',ic:'🏠',lb:'Today'},
+  {id:'program',ic:'📆',lb:'Program'},
+  {id:'library',ic:'📚',lb:'Library'},
+  {id:'progress',ic:'📈',lb:'Progress'},
+  {id:'more',ic:'⚙️',lb:'More'},
+];
+const tabInner=document.getElementById('tabInner');
+TABS.forEach(t=>{const b=document.createElement('button');b.className='tab';b.dataset.id=t.id;
+  b.innerHTML=`<span class="ic">${t.ic}</span>${t.lb}`;b.onclick=()=>go(t.id);tabInner.appendChild(b)});
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.id===id));
+  window.scrollTo({top:0,behavior:'instant' in window?'instant':'auto'});
+  if(id==='today')renderToday();
+  if(id==='program')renderProgram();
+  if(id==='library')renderLibrary();
+  if(id==='progress')renderProgress();
+  if(id==='more')renderMore();
+}
+
+/* ---------- LOGS ---------- */
+function todayISO(d){d=d||new Date();const off=d.getTimezoneOffset();const local=new Date(d.getTime()-off*60000);return local.toISOString().slice(0,10)}
+function getLogs(){return LS.get('logs',{})}
+function setLogs(l){LS.set('logs',l)}
+function dayOfWeekKey(d){d=d||new Date();return DAYS[(d.getDay()+6)%7]}
+function itemKey(gi,ii){return gi+'_'+ii}
+function dateForWeekday(dk){
+  const now=new Date();const cur=(now.getDay()+6)%7;const tgt=DAYS.indexOf(dk);
+  const d=new Date(now);d.setDate(now.getDate()+(tgt-cur));return d;
+}
+
+/* ---------- TODAY ---------- */
+function renderToday(){
+  const dayK=dayOfWeekKey();
+  const s=sessionFor(dayK);
+  const iso=todayISO();
+  const logs=getLogs();
+  const doneToday=logs[iso]&&logs[iso].done;
+  const blk=BLOCKS.find(b=>b.k===ST.block);
+  document.getElementById('phasePill').innerHTML=`${blk.name.split('·')[1].trim()}<br>${WEEK_LABELS[wIdx()].split('·')[1].trim()}`;
+  document.getElementById('brandSub').textContent=`Center · ${blk.name.split('·')[0].trim()}`;
+
+  document.getElementById('heroHost').innerHTML=`
+    <div class="hero">
+      <div class="eyebrow">${DAYLABEL[dayK]} · Today</div>
+      <h2>${s.name}</h2>
+      <div class="meta">${loadBadge(s.load)} &nbsp;•&nbsp; ⏱ ${s.est} &nbsp;•&nbsp; ${s.groups.length} blocks</div>
+      <p class="small muted" style="margin:-4px 0 14px">${s.intro}</p>
+      ${doneToday
+        ? `<button class="btn btn-done" onclick="startPlayer('${dayK}')">✓ Completed — review / redo</button>`
+        : `<button class="btn btn-primary" onclick="startPlayer('${dayK}')">▶ Start session</button>`}
+    </div>`;
+
+  document.getElementById('wkStrip').innerHTML=DAYS.map(dk=>{
+    const diso=todayISO(dateForWeekday(dk));const l=logs[diso];const done=l&&l.done;
+    return `<div class="d ${dk===dayK?'today':''} ${done?'done':''}"><div class="dn">${DAYLABEL[dk][0]}</div><div class="dot"></div></div>`;
+  }).join('');
+
+  const stats=computeStats();
+  document.getElementById('stStreak').textContent=stats.streak;
+  document.getElementById('stWeek').textContent=stats.weekDone+'/7';
+  document.getElementById('stTotal').textContent=stats.total;
+  document.getElementById('todayBlockLine').textContent=`${blk.name} — ${WEEK_LABELS[wIdx()]}`;
+  const sdone=(LS.get('skillsLogs',{})[todayISO()]||{}).done;
+  document.getElementById('skillsCardInner').innerHTML=`<h3 style="margin:0"><span class="bar"></span>🏒 Daily Skills ${sdone?'<span class="badge b-recover">✓ done</span>':'<span class="badge b-ice">~15 min</span>'}</h3><div class="small muted" style="margin-top:3px">Off-ice stickhandling, shooting, passing, reaction &amp; balance. ${sdone?'Nice — touches in for today.':'Tap to get your daily touches in.'}</div>`;
+  const ii=iceInfo();
+  document.getElementById('iceHint').innerHTML=`🧊 <b>${ST.iceDays} ice day${ST.iceDays>1?'s':''}/week.</b> ${ii.desc} <span class="dim">(change in More)</span>`;
+}
+function loadBadge(load){
+  const m={big:['b-big','🔴 Big day'],light:['b-light','🟢 Light'],mixed:['b-mixed','🟡 Speed/Cond'],
+    recover:['b-recover','⚪ Recovery'],ice:['b-ice','⛸️ Ice'],skill:['b-ice','🏒 Skills']};
+  const x=m[load]||m.light;return `<span class="badge ${x[0]}">${x[1]}</span>`;
+}
+function computeStats(){
+  const logs=getLogs();let total=0;
+  Object.values(logs).forEach(l=>{if(l.done)total++});
+  let weekDone=0;DAYS.forEach(dk=>{const iso=todayISO(dateForWeekday(dk));if(logs[iso]&&logs[iso].done)weekDone++});
+  let streak=0;for(let i=0;i<400;i++){const d=new Date();d.setDate(d.getDate()-i);const iso=todayISO(d);
+    if(logs[iso]&&logs[iso].done)streak++;else if(i>0)break;}
+  return {total,weekDone,streak};
+}
+
+/* ---------- PROGRAM ---------- */
+function renderProgram(){
+  const blk=BLOCKS.find(b=>b.k===ST.block);
+  document.getElementById('progSub').textContent='Anchored to Saturday ice · Friday kept light. Tap any day to open the session.';
+  document.getElementById('blockName').textContent=blk.name;
+  document.getElementById('blockWeeks').textContent=`${blk.weeks}-week block · 3 build + 1 deload`;
+  document.getElementById('weekSeg').innerHTML=WEEK_LABELS.map((w,i)=>
+    `<button class="${ST.week===i+1?'on':''}" onclick="setWeek(${i+1})">${w.split('·')[0].trim()}<br><span style="font-size:10px;font-weight:400">${w.split('·')[1].trim()}</span></button>`).join('');
+  document.getElementById('weekEmphasis').innerHTML=`<b>${WEEK_LABELS[wIdx()]}.</b> ${isDeload()?'Cut volume ~40%, keep the intent crisp. Let your joints recover — take it.':blk.emphasis}`;
+
+  const dayK=dayOfWeekKey();const logs=getLogs();
+  document.getElementById('dayList').innerHTML=DAYS.map(dk=>{
+    const s=sessionFor(dk);const done=logs[todayISO(dateForWeekday(dk))]&&logs[todayISO(dateForWeekday(dk))].done;
+    return `<div class="daycard ${dk===dayK?'today':''}" onclick="openSession('${dk}')">
+      <div class="check ${done?'on':''}">${done?'✓':''}</div>
+      <div class="lft">
+        <div class="dname">${DAYLABEL[dk]} · ${s.name} ${loadBadge(s.load)}</div>
+        <div class="dfocus">⏱ ${s.est} · ${s.groups.length} blocks · ${s.groups.reduce((a,g)=>a+g.items.length,0)} exercises</div>
+      </div>
+      <div class="chev">›</div>
+    </div>`;
+  }).join('');
+  document.getElementById('iceScaleNote').innerHTML=`🧊 <b>${ST.iceDays}× ice.</b> ${iceInfo().desc}`;
+}
+function setWeek(w){ST.week=w;saveST();renderProgram();renderToday()}
+function setBlock(k){ST.block=k;ST.week=1;saveST();renderProgram();renderToday();renderMore()}
+function openBlockPicker(){
+  sheet(`<div class="grab"></div><h3>Pick your block</h3>`+
+    BLOCKS.map(b=>`<div class="daycard" onclick="setBlock('${b.k}');closeModal()">
+      <div class="lft"><div class="dname">${b.name}</div><div class="dfocus" style="white-space:normal">${b.emphasis}</div></div>
+      ${ST.block===b.k?'<div class="chev" style="color:var(--ice)">●</div>':'<div class="chev">›</div>'}
+    </div>`).join(''));
+}
+function openSession(dk){
+  const s=sessionFor(dk);const logs=getLogs();const done=logs[todayISO(dateForWeekday(dk))]&&logs[todayISO(dateForWeekday(dk))].done;
+  let html=`<div class="grab"></div>
+    <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><h3 style="margin:0">${DAYLABEL[dk]} · ${s.name}</h3>${loadBadge(s.load)}</div>
+    <p class="small muted" style="margin:6px 0 2px">${s.intro}</p>
+    <div class="small dim" style="margin-bottom:6px">⏱ ${s.est}</div>`;
+  s.groups.forEach((g,gi)=>{
+    html+=`<div class="grouphdr">${groupLabel(g)} ${g.tag?`<span class="gtag">${g.tag}</span>`:''}<span class="ln"></span></div>`;
+    g.items.forEach((item,ii)=>{
+      const ex=exOf(todayISO(dateForWeekday(dk)),'logs',gi,ii,item);
+      const pres=prescription(dk,gi,ii,item);
+      html+=`<div class="exrow"><div class="idx">${ii+1}</div><div>
+        <div class="en">${ex.n}${pres.edited?' <span class="gtag">edited</span>':''}</div>
+        <div class="es">${pres.display}${item.load?` · <span style="color:var(--ice)">${item.load}</span>`:''}${item.note?` · ${item.note}`:''}</div>
+      </div></div>`;
+    });
+  });
+  html+=`<button class="btn btn-primary" style="margin-top:16px" onclick="closeModal();startPlayer('${dk}')">${done?'✓ Review / redo':'▶ Start session'}</button>`;
+  sheet(html);
+}
+function groupLabel(g){
+  const m={contrast:'⚡ Contrast pair',superset:'🔁 Superset',circuit:'🔄 Circuit',straight:'▪️ Straight sets'};
+  return m[g.kind]||'Block';
+}
+
+/* ---------- WORKOUT PLAYER ---------- */
+let PL=null;
+function buildFlat(s,iso,store){
+  const flat=[];
+  s.groups.forEach((g,gi)=>g.items.forEach((item,ii)=>{
+    flat.push({gi,ii,item,ex:exOf(iso,store,gi,ii,item),grp:g});
+  }));
+  return flat;
+}
+function startPlayer(dk){
+  const s=sessionFor(dk);const iso=todayISO(dateForWeekday(dk));const store='logs';
+  PL={day:dk,mode:'gym',session:s,iso,store,flat:buildFlat(s,iso,store),idx:0};
+  openPlayer();
+}
+function startSkills(){
+  const iso=todayISO();const store='skillsLogs';
+  PL={day:'skills',mode:'skills',session:SKILLS,iso,store,flat:buildFlat(SKILLS,iso,store),idx:0};
+  openPlayer();
+}
+function openPlayer(){
+  document.getElementById('player').classList.add('on');
+  document.body.style.overflow='hidden';
+  renderPlayer();
+}
+function closePlayer(){
+  document.getElementById('player').classList.remove('on');
+  document.body.style.overflow='';stopRest();renderToday();
+}
+function renderPlayer(){
+  const {flat,idx,session}=PL;
+  const f=flat[idx];const item=f.item;const ex=f.ex;const swapped=shiftEffectiveId(PL.iso,PL.store,f.gi,f.ii,item.ex)!==item.ex;
+  document.getElementById('plTitle').textContent=session.name;
+  document.getElementById('plCount').textContent=`${idx+1} / ${flat.length}`;
+  document.getElementById('plBar').style.width=(idx/(flat.length-1||1)*100)+'%';
+
+  const key=itemKey(f.gi,f.ii);
+  const logged=currentSets(key);
+  const pres=prescription(PL.day,f.gi,f.ii,item);
+  const effectiveId=shiftEffectiveId(PL.iso,PL.store,f.gi,f.ii,item.ex);
+  const prev=lastLog(effectiveId);
+  const sug=suggest(effectiveId,pres);
+
+  let body=`
+    <div class="grouphdr" style="margin-top:0">${groupLabel(f.grp)} ${f.grp.tag?`<span class="gtag">${f.grp.tag}</span>`:''}<span class="ln"></span></div>
+    <div class="exname">${ex.n}</div>
+    <div class="exmeta">${pres.display}${!swapped&&item.load?` · ${item.load}`:''}${f.grp.rest?` · rest ${f.grp.rest}`:''}
+      <button class="swap" style="padding:0 0 0 8px" onclick="openEditTarget()">✎ edit${pres.edited?' •':''}</button></div>
+    <div class="pl-cue">${ex.cue||''}</div>
+    ${sug?`<div class="pl-cue" style="background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.32)">📈 ${sug.txt}</div>`:''}
+    ${!swapped&&item.note?`<div class="pl-cue" style="background:rgba(56,189,248,.07)">💡 ${item.note}</div>`:''}
+    <div class="setgrid"><div class="set-h"><span>Set</span><span>${weightLabel(ex)}</span><span>${shiftMetricLabel(ex,pres)}</span><span>Done</span></div>`;
+  const rows=Math.max(pres.sets||1,logged.length,1);
+  for(let i=0;i<rows;i++){
+    const sv=logged[i]||{};
+    const pv=prev&&prev.sets&&prev.sets[i];
+    const wph=(sug&&sv.w==null)?sug.load:(pv?(pv.w||''):'');
+    body+=`<div class="set-r ${sv.done?'done':''}" id="setrow_${i}">
+      <div class="sn">${i+1}</div>
+      <input type="number" inputmode="decimal" placeholder="${wph}" value="${sv.w!=null?sv.w:''}" oninput="editSet(${i},'w',this.value)">
+      <input type="number" inputmode="numeric" placeholder="${pv?(pv.r||''):(pres.reps||'')}" value="${sv.r!=null?sv.r:''}" oninput="editSet(${i},'r',this.value)">
+      <button class="tick" onclick="tickSet(${i})">✓</button>
+      ${pv?`<div class="prev">last: ${pv.w||'–'} × ${pv.r||'–'}</div>`:''}
+    </div>`;
+  }
+  body+=`</div>
+    <div style="display:flex;gap:8px">
+      <button class="addset" onclick="addSetRow()">＋ add set</button>
+      <button class="addset" onclick="removeSetRow()"${rows<=1?' disabled style="opacity:.4"':''}>－ remove set</button>
+    </div>
+    <div style="text-align:center;margin-top:14px"><button class="swap" onclick="openSwap()">⇄ Swap this exercise</button></div>`;
+
+  document.getElementById('plBody').innerHTML=body;
+  document.getElementById('plPrev').style.visibility=idx===0?'hidden':'visible';
+  document.getElementById('plNext').textContent=idx===flat.length-1?'Finish ✓':'Next →';
+}
+function weightLabel(ex){
+  if(ex.cat==='plyo')return 'load';
+  if(ex.cat==='conditioning'||ex.cat==='ice'||ex.cat==='mobility'||ex.cat==='skills')return 'level';
+  return 'kg';
+}
+function parseSets(scheme){
+  const m=scheme.match(/(\d+)\s*[×x]/);if(m)return +m[1];
+  const r=scheme.match(/^(\d+)\s*(\/|reps?|each|max)/i);if(r)return +r[1];
+  return 1; /* single effort / duration item */
+}
+/* ---- prescription overrides (persistent per day+slot) ---- */
+function ovrKey(day,gi,ii){return day+'-'+gi+'-'+ii}
+function getOvr(day,gi,ii){return (LS.get('ovr',{}))[ovrKey(day,gi,ii)]||null}
+function setOvr(day,gi,ii,v){const o=LS.get('ovr',{});o[ovrKey(day,gi,ii)]=v;LS.set('ovr',o)}
+function clearOvr(day,gi,ii){const o=LS.get('ovr',{});delete o[ovrKey(day,gi,ii)];LS.set('ovr',o)}
+function isTimed(s){const a=(s.split(/[×x]/)[1]||s);return /\d+\s*s(\b|$)/.test(a)||/min/.test(a)||/\d+\s*m(\b|$)/.test(a)||/shots|starts|rounds|remaining/.test(a)}
+function prescription(day,gi,ii,item){
+  const base=targetFor(item);
+  let sets=parseSets(base);
+  const rm=base.match(/[×x]\s*(\d+)/);let reps=rm?+rm[1]:null;
+  const timed=isTimed(base);
+  const ovr=getOvr(day,gi,ii);
+  let display=base;
+  if(ovr){sets=ovr.sets;reps=ovr.reps;
+    const suffix=(base.match(/\/\s*\w+/)||[])[0]||'';
+    display=`${sets} × ${reps}${suffix?' '+suffix:''}`;}
+  return {display,sets,reps,timed,edited:!!ovr};
+}
+/* ---- double-progression suggestion ---- */
+const INC={trapbar:5,rdl:5,splitsquat:5,hipthrust:5,calf:5,farmer:5}; /* kg step; default 2.5 */
+function incFor(exId){return INC[exId]!=null?INC[exId]:2.5}
+function suggest(exId,pres){
+  const ex=EX[exId];
+  if(!ex||ex.cat!=='strength'||ex.shift?.loggingMode||pres.timed||!pres.reps)return null;
+  const last=lastLog(exId);
+  if(!last||!last.sets)return null;
+  const working=last.sets.filter(s=>s&&s.w!=null&&s.r!=null);
+  if(!working.length)return null;
+  const topW=Math.max.apply(null,working.map(s=>s.w));
+  const allHit=working.length>=pres.sets && working.every(s=>s.r>=pres.reps);
+  if(allHit){const nl=topW+incFor(exId);
+    return {load:nl,txt:`Suggested: <b>${nl} kg</b> — you hit all ${pres.sets}×${pres.reps} last time, so add load. <span class="dim">(last ${topW} kg)</span>`};}
+  return {load:topW,txt:`Suggested: <b>${topW} kg</b> — chase all ${pres.sets}×${pres.reps} at this weight before adding load.`};
+}
+/* ---- auto-advance weeks / blocks ---- */
+function mondayISO(){return todayISO(dateForWeekday('mon'))}
+function maybeAdvance(){
+  if(computeStats().weekDone<7)return null;
+  if(ST.advKey===mondayISO())return null;
+  ST.advKey=mondayISO();
+  let msg;
+  if(ST.week<4){ST.week++;msg='🎉 Week complete — advancing to '+WEEK_LABELS[ST.week-1]+'.';}
+  else{const order=BLOCKS.map(b=>b.k);const i=order.indexOf(ST.block);
+    ST.block=order[(i+1)%order.length];ST.week=1;
+    msg='🏆 Block complete! Starting '+BLOCKS.find(b=>b.k===ST.block).name+' — Week 1.';}
+  saveST();return msg;
+}
+function currentSets(key){
+  const logs=LS.get(PL.store,{});const iso=PL.iso;
+  key=logs[iso]?.shiftActive?.[key]||key;return (logs[iso]&&logs[iso].sets&&logs[iso].sets[key])||[];
+}
+function writeSets(arr){
+  const {flat,idx,iso,store,day,mode}=PL;const key=shiftActiveKey(iso,store,flat[idx].gi,flat[idx].ii);
+  const logs=LS.get(store,{});
+  if(!logs[iso])logs[iso]={day,mode,block:ST.block,week:ST.week,sets:{},swaps:{},done:false};
+  if(!logs[iso].sets)logs[iso].sets={};
+  logs[iso].sets[key]=arr;LS.set(store,logs);
+}
+function editSet(i,field,val){
+  const {flat,idx}=PL;const key=itemKey(flat[idx].gi,flat[idx].ii);
+  const arr=currentSets(key);while(arr.length<=i)arr.push({});
+  arr[i][field]=val===''?null:(field==='w'?parseFloat(val):parseInt(val));writeSets(arr);
+}
+function tickSet(i){
+  const {flat,idx}=PL;const key=itemKey(flat[idx].gi,flat[idx].ii);
+  const arr=currentSets(key);while(arr.length<=i)arr.push({});
+  arr[i].done=!arr[i].done;writeSets(arr);
+  document.getElementById('setrow_'+i).classList.toggle('done',arr[i].done);
+  if(arr[i].done){startRest(flat[idx].grp.rest,flat[idx].ex.n)}
+}
+function addSetRow(){
+  const {flat,idx}=PL;const key=itemKey(flat[idx].gi,flat[idx].ii);
+  const arr=currentSets(key);arr.push({});writeSets(arr);renderPlayer();
+}
+function removeSetRow(){
+  const {day,flat,idx}=PL;const f=flat[idx];const key=itemKey(f.gi,f.ii);
+  const arr=currentSets(key);
+  if(arr.length)arr.pop();writeSets(arr);
+  /* if prescribed sets exceed what's left, drop the prescribed count too */
+  const pres=prescription(day,f.gi,f.ii,f.item);
+  if(pres.sets>Math.max(arr.length,1))setOvr(day,f.gi,f.ii,{sets:Math.max(pres.sets-1,1),reps:pres.reps});
+  renderPlayer();
+}
+function openEditTarget(){
+  const {flat,idx,day}=PL;const f=flat[idx];const pres=prescription(day,f.gi,f.ii,f.item);
+  sheet(`<div class="grab"></div><h3>Edit ${f.ex.n}</h3>
+    <p class="small muted">Change the target for this exercise. It's saved for future sessions too — reset any time.</p>
+    <label class="fl">Sets</label><input class="txt" id="etSets" type="number" inputmode="numeric" value="${pres.sets||3}">
+    <label class="fl">Target reps${pres.timed?' (this one is time/effort-based)':''}</label>
+    <input class="txt" id="etReps" type="number" inputmode="numeric" value="${pres.reps||8}">
+    <button class="btn btn-primary" style="margin-top:10px" onclick="saveTarget()">Save target</button>
+    ${pres.edited?'<button class="btn btn-ghost" style="margin-top:8px" onclick="resetTarget()">Reset to plan</button>':''}`);
+}
+function saveTarget(){
+  const {flat,idx,day}=PL;const f=flat[idx];
+  const sets=Math.max(parseInt(document.getElementById('etSets').value)||3,1);
+  const reps=Math.max(parseInt(document.getElementById('etReps').value)||8,1);
+  setOvr(day,f.gi,f.ii,{sets,reps});closeModal();renderPlayer();
+}
+function resetTarget(){const {flat,idx,day}=PL;const f=flat[idx];clearOvr(day,f.gi,f.ii);closeModal();renderPlayer();}
+function playerNext(){
+  if(PL.idx===PL.flat.length-1){finishSession();return}
+  PL.idx++;stopRest();renderPlayer();document.getElementById('plBody').scrollTop=0;
+}
+function playerPrev(){if(PL.idx>0){PL.idx--;stopRest();renderPlayer();document.getElementById('plBody').scrollTop=0}}
+function finishSession(){
+  const {day,session,iso,store,mode}=PL;const logs=LS.get(store,{});
+  if(!logs[iso])logs[iso]={day,mode,block:ST.block,week:ST.week,sets:{},swaps:{}};
+  logs[iso].done=true;logs[iso].finishedAt=Date.now();LS.set(store,logs);
+  const prs=detectPRs();
+  const adv=mode==='gym'?maybeAdvance():null;
+  const whenLabel=mode==='skills'?'today':DAYLABEL[day];
+  sheet(`<div class="grab"></div>
+    <div style="text-align:center;padding:6px 0">
+      <div style="font-size:46px">🏒</div>
+      <h3 style="font-size:20px;margin:6px 0">${session.name} — done!</h3>
+      <p class="small muted">Logged for ${whenLabel}. Nice work.</p>
+      ${prs.length?`<div class="card" style="text-align:left;margin-top:12px"><b>🏆 New PRs</b>${prs.map(p=>`<div class="small">${p}</div>`).join('')}</div>`:''}
+      ${adv?`<div class="card" style="text-align:left;margin-top:12px;border-color:rgba(56,189,248,.4)"><b>${adv}</b></div>`:''}
+      <button class="btn btn-primary" style="margin-top:14px" onclick="closeModal();closePlayer();go('today')">Back to Today</button>
+    </div>`);
+}
+function openSwap(){
+  const {flat,idx}=PL;const cur=flat[idx];const cat=cur.ex.cat;
+  const all={...EX,...LS.get('customEx',{})};
+  const opts=Object.entries(all).filter(([k,v])=>v.cat===cat).map(([k,v])=>
+    `<div class="libitem" onclick="doSwap('${k}')"><div class="ic">${v.ic||'▪️'}</div>
+      <div style="min-width:0"><div class="ln">${v.n}</div><div class="lc">${catName(v.cat)}</div></div></div>`).join('');
+  sheet(`<div class="grab"></div><h3>Swap — pick a ${catName(cat)} alternative</h3>
+    <p class="small muted">Same category, so the training stays on target.</p>${opts}`);
+}
+function doSwap(exId){
+  const {flat,idx,iso,store,day,mode}=PL;const f=flat[idx];const key=itemKey(f.gi,f.ii);
+  const logs=LS.get(store,{});
+  if(!logs[iso])logs[iso]={day,mode,block:ST.block,week:ST.week,sets:{},swaps:{}};
+  if(!logs[iso].swaps)logs[iso].swaps={};logs[iso].swaps[key]=exId;LS.set(store,logs);
+  const all={...EX,...LS.get('customEx',{})};f.ex=all[exId];closeModal();renderPlayer();
+}
+function exOf(iso,store,gi,ii,item){
+  const logs=LS.get(store,{});
+  const sw=logs[iso]&&logs[iso].swaps&&logs[iso].swaps[itemKey(gi,ii)];
+  const all={...EX,...LS.get('customEx',{})};
+  if(sw&&all[sw])return all[sw];
+  return all[item.ex]||{n:item.ex,cat:'strength',ic:'▪️',cue:''};
+}
+
+/* ---------- REST TIMER ---------- */
+let restInt=null,restLeft=0;
+function parseRest(r){if(!r)return 0;
+  const range=(''+r).match(/(\d+)[–-](\d+)\s*min/);if(range)return +range[2]*60;
+  const m=(''+r).match(/(\d+)\s*min/);if(m)return +m[1]*60;
+  const s=(''+r).match(/(\d+)\s*s/);if(s)return +s[1];return 0;}
+function startRest(r,name){
+  const secs=parseRest(r);if(!secs)return;
+  restLeft=secs;document.getElementById('restLbl').textContent='Rest · '+(name||'');
+  document.getElementById('restBar').classList.add('on');updateRest();
+  clearInterval(restInt);restInt=setInterval(()=>{restLeft--;updateRest();if(restLeft<=0){stopRest();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}},1000);
+}
+function updateRest(){const m=Math.floor(Math.max(restLeft,0)/60),s=Math.max(restLeft,0)%60;
+  document.getElementById('restT').textContent=m+':'+(s<10?'0':'')+s;}
+function addRest(n){restLeft+=n;updateRest()}
+function stopRest(){clearInterval(restInt);document.getElementById('restBar').classList.remove('on')}
+
+/* ---------- PROGRESS ---------- */
+function e1rm(w,r){if(!w||!r)return 0;return w*(1+r/30)}
+function lastLog(exId){return LS.get('hist_'+exId,null)}
+function saveHist(exId,sets){LS.set('hist_'+exId,{date:todayISO(),sets})}
+function detectPRs(){
+  const {flat,iso,store}=PL;const prs=[];const logs=LS.get(store,{});
+  const L=logs[iso];if(!L||!L.sets)return prs;
+  flat.forEach(f=>{const key=shiftActiveKey(iso,store,f.gi,f.ii);const sets=L.sets[key];if(!sets)return;
+    const exId=(L.swaps&&L.swaps[key])||f.item.ex;const ex=EX[exId]||LS.get('customEx',{})[exId];
+    if(!ex||['conditioning','ice','mobility'].indexOf(ex.cat)>=0||ex.shift&&(ex.cat!=='strength'||ex.shift.loggingMode)||L.shiftSlots?.[key]?.metric&&L.shiftSlots[key].metric!=='reps')return;
+    let best=0;sets.forEach(s=>{if(s.w&&s.r)best=Math.max(best,e1rm(s.w,s.r))});
+    if(best>0){saveHist(exId,sets);
+      const rec=LS.get('pr_'+exId,0);
+      if(best>rec){LS.set('pr_'+exId,best);const pc=LS.get('prcount',0);LS.set('prcount',pc+1);prs.push(`${ex.n}: est 1RM ${Math.round(best)}kg`);}
+      const tl=LS.get('tl_'+exId,[]);tl.push({d:iso,e1:Math.round(best),top:Math.max.apply(null,sets.map(s=>s.w||0))});LS.set('tl_'+exId,tl);
+    }
+  });
+  return prs;
+}
+function renderProgress(){
+  const logs=getLogs();let total=0,vol=0;
+  Object.values(logs).forEach(L=>{if(L.done)total++;if(L.sets)Object.entries(L.sets).forEach(([key,sets])=>{const meta=L.shiftSlots?.[key],exercise=meta&&(EX[meta.exId]||LS.get('customEx',{})[meta.exId]);if(!shiftCountsVolume(meta,exercise))return;sets.forEach(s=>{if(s.w&&s.r&&s.done)vol+=s.w*s.r})})});
+  document.getElementById('pgSessions').textContent=total;
+  document.getElementById('pgVolume').textContent=(vol/1000).toFixed(1);
+  document.getElementById('pgPRs').textContent=LS.get('prcount',0);
+  const all={...EX,...LS.get('customEx',{})};
+  const tracked=Object.keys(all).filter(k=>LS.get('tl_'+k,[]).length>0);
+  const sel=document.getElementById('pgExSel');
+  if(!tracked.length){sel.innerHTML='<option>Log some lifts first…</option>';
+    document.getElementById('pgChartHost').innerHTML='<div class="emptyq">Complete a session and your tracked lifts chart here.</div>';}
+  else{sel.innerHTML=tracked.map(k=>`<option value="${k}">${all[k].n}</option>`).join('');renderExChart();}
+  const skl=LS.get('skillsLogs',{});
+  const rows=[];
+  Object.keys(logs).forEach(d=>{const L=logs[d];const s=WEEK[L.day];
+    rows.push({d,nm:s?s.name:L.day,done:L.done,cnt:cntSets(L)});});
+  Object.keys(skl).forEach(d=>{const L=skl[d];
+    rows.push({d:d+' ',nm:'🏒 Daily Skills',done:L.done,cnt:cntSets(L),iso:d});});
+  rows.sort((a,b)=>(b.iso||b.d).localeCompare(a.iso||a.d));
+  document.getElementById('pgHistory').innerHTML=rows.length?rows.slice(0,14).map(r=>
+    `<div class="exrow"><div class="idx">${r.done?'✓':'·'}</div><div>
+      <div class="en">${prettyDate((r.iso||r.d).trim())} · ${r.nm}</div>
+      <div class="es">${r.cnt} sets logged${r.done?' · completed':''}</div></div></div>`).join(''):'<div class="emptyq">No sessions logged yet.</div>';
+}
+function renderExChart(){
+  const k=document.getElementById('pgExSel').value;const tl=LS.get('tl_'+k,[]);
+  const all={...EX,...LS.get('customEx',{})};
+  if(!tl.length||!all[k]){document.getElementById('pgChartHost').innerHTML='';return}
+  const data=tl.slice(-8);const max=Math.max.apply(null,data.map(x=>x.e1))||1;
+  document.getElementById('pgChartHost').innerHTML=`
+    <div class="small dim" style="margin:8px 0 2px">Estimated 1RM (kg) over time</div>
+    <div class="chart">${data.map(x=>`<div class="cbar" style="height:${Math.max(x.e1/max*100,6)}%"><span>${x.e1}</span><em>${x.d.slice(5)}</em></div>`).join('')}</div>
+    <div class="small dim" style="text-align:center;margin-top:22px">Best: ${Math.round(LS.get('pr_'+k,0))}kg est 1RM</div>`;
+}
+function prettyDate(iso){const d=new Date(iso+'T00:00');return d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}
+function cntSets(L){return L.sets?Object.values(L.sets).reduce((a,x)=>a+x.filter(y=>y.done).length,0):0}
+
+/* ---------- LIBRARY ---------- */
+let libFilter='all';
+const CATS=[['all','All'],['strength','Strength'],['plyo','Power/Plyo'],['speed','Speed'],['skills','Skills'],['core','Core/Rotation'],['prehab','Prehab'],['rehab','Rehab'],['conditioning','Conditioning'],['ice','On-Ice'],['mobility','Mobility']];
+function renderLibrary(){
+  document.getElementById('libChips').innerHTML=CATS.map(c=>`<span class="chip ${libFilter===c[0]?'on':''}" onclick="setLibFilter('${c[0]}')">${c[1]}</span>`).join('');
+  const q=(document.getElementById('libSearch').value||'').toLowerCase();
+  const all={...EX,...LS.get('customEx',{})};
+  const items=Object.entries(all)
+    .filter(([k,v])=>libFilter==='all'||v.cat===libFilter)
+    .filter(([k,v])=>!q||v.n.toLowerCase().indexOf(q)>=0);
+  document.getElementById('libList').innerHTML=items.length?items.map(([k,v])=>
+    `<div class="libitem" onclick="openExDetail('${k}')"><div class="ic">${v.ic||'▪️'}</div>
+      <div style="min-width:0;flex:1"><div class="ln">${v.n}</div><div class="lc">${catName(v.cat)}${v.custom?' · yours':''}</div></div>
+      <div class="chev" style="color:var(--dim)">›</div></div>`).join(''):'<div class="emptyq">No matches.</div>';
+}
+function catName(c){const f=CATS.find(x=>x[0]===c);return f?f[1]:c}
+function setLibFilter(f){libFilter=f;renderLibrary()}
+function openExDetail(k){
+  const all={...EX,...LS.get('customEx',{})};const v=all[k];if(!v)return;
+  const q=encodeURIComponent(v.n+' hockey exercise how to');
+  sheet(`<div class="grab"></div>
+    <div style="display:flex;align-items:center;gap:10px"><div class="ic" style="width:44px;height:44px;font-size:22px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center">${v.ic||'▪️'}</div>
+      <div><h3 style="margin:0">${v.n}</h3><div class="small dim">${catName(v.cat)}</div></div></div>
+    <div class="pl-cue" style="margin-top:12px">${v.cue||'Your custom exercise.'}</div>
+    <a class="btn btn-ghost" style="margin-top:10px" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">▶ Watch a demo</a>
+    ${v.custom?`<button class="btn btn-ghost" style="margin-top:8px;color:var(--hard)" onclick="delCustom('${k}')">Delete this exercise</button>`:''}`);
+}
+function openAddExercise(){
+  sheet(`<div class="grab"></div><h3>Add your own exercise</h3>
+    <p class="small muted">It'll appear in your library and as a swap option.</p>
+    <label class="fl">Name</label><input class="txt" id="axName" placeholder="e.g. Reverse Nordic">
+    <label class="fl">Category</label>
+    <select class="txt" id="axCat">${CATS.filter(c=>c[0]!=='all').map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select>
+    <label class="fl">Cue / how to do it (optional)</label><input class="txt" id="axCue" placeholder="Coaching cue…">
+    <button class="btn btn-primary" style="margin-top:10px" onclick="saveCustom()">Save exercise</button>`);
+}
+function saveCustom(){
+  const n=document.getElementById('axName').value.trim();if(!n)return;
+  const cat=document.getElementById('axCat').value;const cue=document.getElementById('axCue').value.trim();
+  const custom=LS.get('customEx',{});const id='c_'+Date.now();
+  custom[id]={n,cat,cue,ic:'⭐',custom:true};LS.set('customEx',custom);closeModal();renderLibrary();
+}
+function delCustom(k){const c=LS.get('customEx',{});delete c[k];LS.set('customEx',c);closeModal();renderLibrary()}
+
+/* ---------- MORE ---------- */
+function renderMore(){
+  document.getElementById('iceSeg').innerHTML=[1,2,3,4].map(n=>
+    `<button class="${ST.iceDays===n?'on':''}" onclick="setIce(${n})">${n}×</button>`).join('');
+  document.getElementById('iceSegDesc').textContent=iceInfo().desc;
+  const sel=document.getElementById('moreBlockSel');
+  sel.innerHTML=BLOCKS.map(b=>`<option value="${b.k}" ${ST.block===b.k?'selected':''}>${b.name}</option>`).join('');
+  document.getElementById('moreBlockDesc').textContent=BLOCKS.find(b=>b.k===ST.block).emphasis;
+  document.getElementById('iceFocusList').innerHTML=WEEK.sat.groups.map(g=>{
+    const ex=EX[g.items[0].ex];return `<div style="margin:4px 0"><b>${ex.n}</b> — ${g.items[0].scheme}</div>`;}).join('');
+  renderSyncBox();
+}
+function setIce(n){ST.iceDays=n;saveST();renderMore();renderToday();renderProgram()}
+function exportData(){
+  const data={v:1,exportedAt:new Date().toISOString(),state:ST,logs:getLogs(),customEx:LS.get('customEx',{}),
+    prs:allPrKeys()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='hockey-training-backup-'+todayISO()+'.json';a.click();
+}
+/* gather all PR / timeline / history keys so a backup is complete & restorable */
+function allPrKeys(){
+  const out={};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+    if(k&&(k.indexOf('ht_pr_')===0||k.indexOf('ht_tl_')===0||k.indexOf('ht_hist_')===0||k==='ht_prcount')){
+      out[k]=localStorage.getItem(k);}}
+  return out;
+}
+function importData(input){
+  const file=input.files&&input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(!d||(!d.logs&&!d.state)) throw new Error('Not a valid backup file.');
+      const existing=Object.keys(getLogs()).length;
+      if(existing && !confirm('This will replace the data currently on this device with the backup. Continue?')){input.value='';return;}
+      if(d.state){ST=Object.assign({block:'a',week:1,iceDays:1},d.state);saveST();}
+      if(d.logs)setLogs(d.logs);
+      if(d.customEx)LS.set('customEx',d.customEx);
+      if(d.prs)Object.keys(d.prs).forEach(k=>{try{localStorage.setItem(k,d.prs[k])}catch(_){}});
+      input.value='';
+      alert('✓ Backup restored — '+Object.keys(d.logs||{}).length+' logged day(s).');
+      renderToday();renderProgram();renderProgress();renderMore();go('today');
+    }catch(err){alert('Couldn\'t import that file: '+err.message);input.value='';}
+  };
+  reader.readAsText(file);
+}
+function resetWeek(){
+  if(!confirm('Clear this week\'s completed ticks? (Your logged numbers stay.)'))return;
+  const logs=getLogs();DAYS.forEach(dk=>{const iso=todayISO(dateForWeekday(dk));if(logs[iso])logs[iso].done=false});
+  setLogs(logs);renderToday();renderProgram();
+}
+
+/* ---------- MODAL ---------- */
+function sheet(html){document.getElementById('sheet').innerHTML=html;document.getElementById('modal').classList.add('on')}
+function closeModal(){document.getElementById('modal').classList.remove('on')}
+
+/* ============================================================
+   CLOUD SYNC (Supabase) — capability-code model
+   A private sync code (unguessable uuid) keys your data row.
+   Access only via security-definer RPCs create_sync/pull/push.
+   ============================================================ */
+const SB_URL='https://ighgxihauvmkclnlyqhv.supabase.co';
+const SB_KEY='sb_publishable_Bdaxh14XeNYH4NnoxkvtZA_CM3z5xRm';
+let _sb=null;
+function sbClient(){
+  if(_sb)return _sb;
+  if(!window.supabase||!window.supabase.createClient)return null;
+  _sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+  return _sb;
+}
+const SYNC_SKIP=['ht_syncId','ht_lastSync','ht_lastChange','ht_syncDirty'];
+function snapshot(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+  if(k&&k.indexOf('ht_')===0&&SYNC_SKIP.indexOf(k)<0)o[k]=localStorage.getItem(k);}return o;}
+function restoreSnapshot(o){
+  const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+    if(k&&k.indexOf('ht_')===0&&SYNC_SKIP.indexOf(k)<0)del.push(k);}
+  del.forEach(k=>localStorage.removeItem(k));
+  Object.keys(o||{}).forEach(k=>{try{localStorage.setItem(k,o[k])}catch(e){}});
+  ST=LS.get('state',{block:'a',week:1,iceDays:1});
+}
+function onDataChanged(){try{localStorage.setItem('ht_lastChange',Date.now())}catch(e){}schedulePush();}
+let _pushTimer=null;
+function schedulePush(){if(!LS.get('syncId',null))return;updateSyncUI('saving');
+  clearTimeout(_pushTimer);_pushTimer=setTimeout(()=>syncPush(),2500);}
+function updateSyncUI(state){const el=document.getElementById('syncStatus');if(!el)return;
+  if(state==='saving'){el.textContent='☁️ Saving…';el.style.color='var(--mod)';}
+  else{el.textContent='☁️ Synced';el.style.color='var(--ok)';}}
+async function syncPush(announce){
+  const id=LS.get('syncId',null);const c=sbClient();if(!id||!c)return false;
+  try{const {data,error}=await c.rpc('push_data',{p_id:id,p_data:snapshot()});
+    if(error||data==null){if(announce)alert('Sync failed — check your connection.');return false;}
+    LS.set('lastSync',Date.now());updateSyncUI();if(announce)renderSyncBox();return true;
+  }catch(e){if(announce)alert('Sync failed: '+e.message);return false;}
+}
+async function syncPull(){
+  const id=LS.get('syncId',null);const c=sbClient();if(!id||!c)return null;
+  try{const {data,error}=await c.rpc('pull_data',{p_id:id});
+    if(error||!data||!data.length)return null;return data[0];}catch(e){return null;}
+}
+async function syncEnable(){
+  const c=sbClient();if(!c){alert('Cloud sync needs an internet connection. Try again when you\'re online.');return;}
+  try{const {data,error}=await c.rpc('create_sync');
+    if(error||!data){alert('Couldn\'t start sync: '+((error&&error.message)||'unknown'));return;}
+    LS.set('syncId',data);const ok=await syncPush();renderSyncBox();
+    if(ok)showCode(true);
+  }catch(e){alert('Couldn\'t start sync: '+e.message);}
+}
+function showCode(firstTime){
+  const id=LS.get('syncId',null);if(!id)return;
+  sheet(`<div class="grab"></div><h3>${firstTime?'☁️ Cloud sync is on':'Your sync code'}</h3>
+    <p class="small muted">Enter this code on your other device (More → Cloud sync → Link with a code) to keep them in sync. Treat it like a password — anyone with it can see your data.</p>
+    <div class="card" style="text-align:center;word-break:break-all;font-family:monospace;font-size:15px;user-select:all">${id}</div>
+    <button class="btn btn-primary" style="margin-top:10px" onclick="copyCode('${id}')">Copy code</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="closeModal()">Done</button>`);
+}
+function copyCode(id){try{navigator.clipboard.writeText(id);alert('Copied ✓');}catch(e){alert('Select and copy the code manually.');}}
+function openLink(){
+  sheet(`<div class="grab"></div><h3>Link with a sync code</h3>
+    <p class="small muted">Paste the code from your other device. This device's current data will be replaced with the synced data.</p>
+    <input class="txt" id="linkCode" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocapitalize="off" autocorrect="off">
+    <button class="btn btn-primary" style="margin-top:10px" onclick="syncLink(document.getElementById('linkCode').value)">Link &amp; sync</button>`);
+}
+async function syncLink(code){
+  code=(code||'').trim();
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(code)){alert('That doesn\'t look like a valid sync code.');return;}
+  const prevId=LS.get('syncId',null);LS.set('syncId',code);
+  const r=await syncPull();
+  if(!r){LS.set('syncId',prevId);alert('No data found for that code (or no connection). Double-check it.');return;}
+  if(!confirm('Replace this device\'s data with the synced data? (Export a backup first if unsure.)')){LS.set('syncId',prevId);return;}
+  restoreSnapshot(r.data);LS.set('lastSync',Date.now());
+  closeModal();renderToday();renderProgram();renderProgress();renderMore();go('today');
+  alert('☁️ Linked & synced.');
+}
+function syncDisable(){LS.set('syncId',null);renderSyncBox();}
+function prettyWhen(ms){if(!ms)return '—';const s=Math.floor((Date.now()-ms)/1000);
+  if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';}
+function renderSyncBox(){
+  const box=document.getElementById('syncBox');if(!box)return;
+  const id=LS.get('syncId',null);
+  if(!id){
+    box.innerHTML=`<p class="small muted" style="margin:0 0 10px">Keep your logs in sync across phone &amp; laptop. Turn it on to get a private sync code, then enter that code on your other device.</p>
+      <button class="btn btn-primary btn-sm" style="margin:0 6px 6px 0" onclick="syncEnable()">Turn on cloud sync</button>
+      <button class="btn btn-ghost btn-sm" onclick="openLink()">Link with a code</button>`;
+  }else{
+    box.innerHTML=`<p class="small" style="margin:0 0 4px"><span id="syncStatus" style="color:var(--ok)">☁️ Synced</span> · <span class="dim">last ${prettyWhen(LS.get('lastSync',0))}</span></p>
+      <div style="margin-top:9px">
+      <button class="btn btn-ghost btn-sm" style="margin:0 6px 6px 0" onclick="showCode()">Show my code</button>
+      <button class="btn btn-ghost btn-sm" style="margin:0 6px 6px 0" onclick="syncPush(true)">Sync now</button>
+      <button class="btn btn-ghost btn-sm" style="margin:0 6px 6px 0" onclick="openLink()">Link another code</button>
+      <button class="btn btn-ghost btn-sm" style="color:var(--hard)" onclick="if(confirm('Turn off sync on this device? Your data stays here.'))syncDisable()">Turn off</button></div>`;
+  }
+}
+async function syncInit(){
+  if(!LS.get('syncId',null))return;
+  const r=await syncPull();if(!r)return;
+  const remoteT=new Date(r.updated_at).getTime();
+  const localT=+LS.get('lastChange',0);
+  if(remoteT>localT+1500){restoreSnapshot(r.data);LS.set('lastSync',Date.now());
+    renderToday();if(document.getElementById('p-program').classList.contains('active'))renderProgram();}
+  else if(localT>remoteT){syncPush();}
+  else{LS.set('lastSync',Date.now());updateSyncUI();}
+}
+
+/* ---------- INIT ---------- */
+renderToday();
+window.addEventListener('load',()=>{setTimeout(syncInit,600);});
+</script>
+<script src="dashboard-shift.js"></script>
+</body>
+</html>

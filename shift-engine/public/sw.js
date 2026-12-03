@@ -1,8 +1,9 @@
 // Build replaces both tokens. Same-origin GETs only; auth and API responses never cached.
-const CACHE='shift-__BUILD_VERSION__';
+const PREFIX='shift-scope-'+encodeURIComponent(new URL(self.registration.scope).pathname)+'-';
+const CACHE=PREFIX+'__BUILD_VERSION__';
 const ASSETS=__PRECACHE_FILES__;
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)));});
-self.addEventListener('activate',event=>{event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('shift-')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})());});
+self.addEventListener('activate',event=>{event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim();})());});
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting();});
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;

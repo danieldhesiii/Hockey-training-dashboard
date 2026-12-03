@@ -58,6 +58,7 @@ export function estimateBlock(targets) {
 export function workoutRecords(values, blocks, weeks, id, existing=null) {
   if (!text(values.title,150)) throw new Error('Name your workout.');
   if (!blocks.length) throw new Error('Add at least one exercise.');
+  if (blocks.some(block=>!block.targetSets?.length)) throw new Error('Review and save the targets for each exercise before saving this workout.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date) || !weeks.some(w=>values.date>=w.startDate&&values.date<=w.endDate)) throw new Error('Choose a date within your training year.');
   const kind=['strength','conditioning','skills','mobility','testing'].includes(values.kind)?values.kind:'strength';
   const weekday=new Date(values.date+'T12:00:00Z').getUTCDay();

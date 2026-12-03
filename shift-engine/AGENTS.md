@@ -27,4 +27,4 @@ Keep existing logged or edited session families unchanged when refreshing the ba
 
 Use metric units, plain English and no em dash characters in user-facing content.
 
-This directory contains the imported SHIFT engine. Preserve all exercise IDs, programme dates and backup schema. The parent dashboard keeps its separate schedule and storage.
+This directory is the primary application, deployed at the site root with its original SHIFT appearance. Preserve all exercise IDs, programme dates and backup schema. Additional dashboard exercises and training block references are imported into this UI. Previous dashboard records remain available separately under /dashboard/.

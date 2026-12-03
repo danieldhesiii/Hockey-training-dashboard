@@ -1,18 +1,18 @@
-# SHIFT hockey dashboard
+# SHIFT hockey tracker
 
-The existing Hockey Training dashboard now includes the original SHIFT exercise library and training workspace. The dashboard's original Program remains available; **52 weeks** opens the imported programme inside the dashboard.
+The original **Hockey-training-app-** SHIFT interface is the main application: its dark green/black palette, lime accents, typography, navigation, dashboard and training flows are retained. Information from the newer Hockey-training-dashboard is imported directly into that application.
 
-## Included
+## Training information
 
-- All 103 original SHIFT exercises in the dashboard Library and exercise chooser, including cues, equipment and load conventions.
-- The complete original 52-week programme: 622 sessions and 2,252 exercise prescriptions, with unchanged source data.
-- The original SHIFT workout/exercise builders, autosaved device drafts, session logging, alternatives, history, progress, backups, symptom gates and equipment checks.
-- Native dashboard exercise changes with searchable categories and per-workout targets. Existing recorded or unfinished entries stay attached to the earlier exercise when a replacement is selected.
-- Native custom exercise drafts saved while typing. Custom exercises from the imported workspace also become available to the dashboard chooser.
+- The original 52-week programme is unchanged: 622 sessions and 2,252 prescriptions.
+- The Library contains the original 103 exercises plus all 111 newer-dashboard movements. Source variants retain separate stable IDs and their coaching cues.
+- **Programme → Explore imported dashboard training blocks** opens the newer dashboard's three blocks, four weekly progressions, all ice-day settings, daily sessions and skills work using SHIFT's existing components.
+- **Build workout** brings a reference session's exercises and exact prescription/load/rest notes into SHIFT's autosaved workout builder. Review targets for every exercise before saving. Source sessions can exceed SHIFT's existing time budgets, so adapt the workout to the selected date rather than replacing the 52-week schedule.
+- Exercise creation, alternatives, workout editing, drafts, history, timers, equipment checks, symptom gates, progress and JSON backups remain part of the original app.
 
 ## Run and deploy
 
-Use Node 22 or newer. No build dependencies are required.
+Use Node 22 or newer. No dependencies are required for building or testing.
 
 ```sh
 npm install
@@ -22,18 +22,22 @@ npm run build
 npm run dev -- --port 5180
 ```
 
-Open http://localhost:5180. The development command rebuilds before serving `dist`; rebuild and refresh after source edits. Vercel uses `vercel.json`: `npm run build`, output directory `dist`, no framework preset. Keep the project root at the repository root.
+Open http://localhost:5180. Rebuild and refresh after source edits; this static server does not hot-reload. Vercel uses `vercel.json`: `npm run build`, output `dist`, repository root, no framework preset.
 
-## Existing data and migration
+## Existing data
 
-The dashboard's existing `ht_` records, original exercise IDs, schedule and cloud connection remain in place. The imported workspace uses its original IndexedDB storage and separate optional sync configuration; workout histories are **not combined** between the two plans. Creating a workout opens that workspace's existing builder.
+SHIFT retains its original IndexedDB database, exercise/session IDs and backup format. Existing edited or logged session families remain protected during catalogue refresh. Browser data belongs to its site address. Move personal data from an old SHIFT site by exporting its JSON backup and importing it in **Settings** at the new address. Device drafts stay local to the site address.
 
-Browser data belongs to a site address. To bring personal exercises, workouts and history from the old SHIFT site, export its JSON backup, then choose **52 weeks → Data & backups** and import it here. Review the import preview before applying it. Export a backup before changing site addresses. Device drafts do not move automatically. No private athlete records are included in this repository, and this integration does not configure or validate live cloud sync.
+The newer dashboard's existing `ht_` data and cloud connection are retained in the previous dashboard, accessible from **Settings → Previous dashboard records and cloud connection**. These historical records are not reinterpreted as SHIFT results or merged into its history. No private browser records or credentials are bundled. Existing `/shift/` bookmarks continue to open the standalone SHIFT interface on the same origin.
+
+Optional SHIFT cloud sync keeps its original configuration and is separate from the previous dashboard cloud connection. This change does not configure or validate production sync.
 
 ## Source and maintenance
 
-`index.html` retains the existing dashboard. `dashboard-shift.js` and `dashboard-shift.css` adapt it. `shift-engine/` contains the existing application from `danieldhesiii/Hockey-training-app-`, commit `37e55b497cff42e1b4a27a8253987e6ad2d8ce23`, with an embed stylesheet and a same-origin editor/custom-exercise bridge. It is built into `/shift/`; its service worker scope stays inside that path.
+`shift-engine/` contains the existing application from `danieldhesiii/Hockey-training-app-`, commit `37e55b497cff42e1b4a27a8253987e6ad2d8ce23`. Its public files build directly to the site root. The root `index.html` mirrors that standalone entry. The original stylesheet is unchanged.
 
-The programme SHA-256 is `c06c96354aafb5966ba5f4dd7ace5e3f5ec7cc5a799b540f9ace51ba2e122090`. Automated integration coverage checks that fingerprint, all exercise references, schedule preservation and preservation of earlier exercise entries. The imported engine retains its behavioural regression suite.
+`dashboard-source/` preserves the newer dashboard and prior integration for existing records. `scripts/import-dashboard.mjs` extracts only its static training definitions into `shift-engine/public/data/dashboard-import.json`; it does not execute UI/cloud code. Rerun that script only when intentionally updating imported information. The importer creates stable UUIDs and retains original source IDs, category labels and exact wave notes. Imported prescriptions require explicit target review rather than guessing units from free text.
 
-Make changes on `dev`, verify checks/tests/build, and push `dev`. Only merge into `main` with explicit approval for that release. Preserve both schedules and all training records during updates.
+The 52-week programme SHA-256 remains `c06c96354aafb5966ba5f4dd7ace5e3f5ec7cc5a799b540f9ace51ba2e122090`.
+
+Work on `dev`, verify checks/tests/build, and push `dev`. Only merge into `main` after explicit approval for that release.

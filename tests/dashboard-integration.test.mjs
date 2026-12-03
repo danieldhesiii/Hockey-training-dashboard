@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {createHash} from 'node:crypto';
-const context=vm.createContext({});vm.runInContext(fs.readFileSync('dashboard-shift.js','utf8'),context);
+const context=vm.createContext({});vm.runInContext(fs.readFileSync('dashboard-source/dashboard-shift.js','utf8'),context);
 const swap=context.shiftSwapRecord;
 const programme=JSON.parse(fs.readFileSync('shift-engine/public/data/programme.json'));
 const exercises=JSON.parse(fs.readFileSync('shift-engine/public/data/exercises.json'));
@@ -22,7 +22,7 @@ test('unfinished numeric entries also survive swaps; empty slots can be reused',
  assert.equal(swap({sets:{'0_0':[{}]}},'0_0','a','b',{sets:1,reps:6,metric:'reps'},'x').shiftActive['0_0'],'0_0');
 });
 test('new dashboard programmes retain their original content',()=>{
- const html=fs.readFileSync('index.html','utf8');assert.ok(html.includes("const WEEK = {"));assert.ok(html.includes("if(day==='mon') return {name:'Rest + Ice'"));assert.ok(html.includes('SHIFT_CATALOG')||html.includes('shift-catalog.js'));assert.ok(html.includes('shiftActiveKey(iso,store'));
+ const html=fs.readFileSync('dashboard-source/index.html','utf8');assert.ok(html.includes("const WEEK = {"));assert.ok(html.includes("if(day==='mon') return {name:'Rest + Ice'"));assert.ok(html.includes('SHIFT_CATALOG')||html.includes('shift-catalog.js'));assert.ok(html.includes('shiftActiveKey(iso,store'));
 });
 
 test('earlier native volume remains counted while typed time and machine settings are excluded',()=>{

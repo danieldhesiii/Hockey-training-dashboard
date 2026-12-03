@@ -48,14 +48,14 @@ export function exerciseEditor(ctx,{exercise=null,onSave=null,onCancel=null}={})
   });
 }
 
-export async function workoutBuilder(ctx,{session=null,copy=null,date=today()}={}) {
+export async function workoutBuilder(ctx,{session=null,copy=null,template=null,date=today()}={}) {
   const exercises=[...ctx.data.exercises];
   const allLogs=(await Promise.all(['set_logs','skill_logs','test_results'].map(table=>db.all(table,{includeDeleted:true})))).flat();
-  const source=session||copy;
-  const originals=source?ctx.data.session_exercises.filter(row=>row.sessionId===source.id).sort((a,b)=>a.order-b.order):[];
-  let blocks=session?structuredClone(originals):copy?copyBlocks(originals,uid):[];
-  let draft={workoutTemplateId:source?.customWorkout?source.templateId:null,title:copy?copy.title+' (copy)':session?.title||'',date:session?.date||date,kind:source&&['strength','conditioning','skills','mobility','testing'].includes(source.kind)?source.kind:'strength',durationMin:source?.durationMin||(new Date(date+'T12:00:00Z').getUTCDay()===4?20:45),intensityRpe:source?.intensityRpe||6,notes:source?.notes||'',warmup:structuredClone(source?.warmup||[]),cooldown:structuredClone(source?.cooldown||[])};
-  const draftKey='shift-workout-draft:'+(session?.id||copy?.id||'new');
+  const source=session||copy||template;
+  const originals=template?template.blocks:source?ctx.data.session_exercises.filter(row=>row.sessionId===source.id).sort((a,b)=>a.order-b.order):[];
+  let blocks=template?copyBlocks(originals,uid):session?structuredClone(originals):copy?copyBlocks(originals,uid):[];
+  let draft={workoutTemplateId:source?.customWorkout?source.templateId:null,title:copy?copy.title+' (copy)':session?.title||template?.title||'',date:session?.date||date,kind:source&&['strength','conditioning','skills','mobility','testing'].includes(source.kind)?source.kind:'strength',durationMin:source?.durationMin||(new Date(date+'T12:00:00Z').getUTCDay()===4?20:45),intensityRpe:source?.intensityRpe||6,notes:source?.notes||'',warmup:structuredClone(source?.warmup||[]),cooldown:structuredClone(source?.cooldown||[])};
+  const draftKey='shift-workout-draft:'+(session?.id||copy?.id||template?.id||'new');
   let restored=false,pendingTarget=null;
   const savedDraft=readDraft(draftKey);
   if(savedDraft?.draft&&Array.isArray(savedDraft.blocks)){draft=savedDraft.draft;blocks=savedDraft.blocks;pendingTarget=savedDraft.pendingTarget||null;restored=true;}
@@ -97,8 +97,8 @@ export async function workoutBuilder(ctx,{session=null,copy=null,date=today()}={
       <label>Workout type<select name="kind" ${historical?'disabled':''}>${[['strength','Gym / strength'],['conditioning','Conditioning'],['skills','Skills'],['mobility','Mobility'],...(session?.kind==='testing'?[['testing','Testing']]:[])].map(([key,label])=>`<option value="${key}" ${draft.kind===key?'selected':''}>${label}</option>`).join('')}</select></label>
       ${inputNumber('durationMin','Planned minutes, including warm-up',draft.durationMin,5,60)}${inputNumber('intensityRpe','Planned effort (RPE)',draft.intensityRpe,1,10,0.5)}
       <label class="full">Workout notes / preparation / cool-down<textarea name="notes" maxlength="4000">${esc(draft.notes)}</textarea></label></div>
-      <p class="small muted mt-16">Exercise blocks: approximately ${Math.ceil(blocks.reduce((total,b)=>total+(b.estimatedBlockMin||0),0))} min. Keep room for preparation and cool-down.</p><h3 class="mt-24">Exercises <span class="small muted">${blocks.length}</span></h3>
-      <div class="builder-blocks mt-16">${blocks.map((block,index)=>{const exercise=exercises.find(e=>e.id===block.exerciseId);return `<section class="builder-block"><div class="row-between"><strong>${index+1}. ${esc(exercise?.name||'Exercise')}</strong><span class="badge neutral">${block.targetSets.length} ${block.targetSets.length===1?'set':'sets'}</span></div><p class="small muted mt-8">${esc(targetText(block.targetSets[0],exercise))}</p><div class="row wrap mt-16">${locked(block)?'<span class="small muted">Saved history: targets preserved</span>':button('Edit targets','edit',`data-index="${index}"`)+button('Change exercise','change',`data-index="${index}"`)+button('Remove','remove',`data-index="${index}" aria-label="Remove ${esc(exercise?.name)}"`)}${button('↑','up',`data-index="${index}" aria-label="Move ${esc(exercise?.name)} up" ${index===0?'disabled':''}`)}${button('↓','down',`data-index="${index}" aria-label="Move ${esc(exercise?.name)} down" ${index===blocks.length-1?'disabled':''}`)}</div></section>`;}).join('')||'<p class="small muted">Start by adding an exercise below.</p>'}</div>
+      <p class="small muted mt-16">${blocks.some(b=>!b.targetSets.length)?'Review the remaining exercise targets to calculate the workout duration.':'Exercise blocks: approximately '+Math.ceil(blocks.reduce((total,b)=>total+(b.estimatedBlockMin||0),0))+' min. Keep room for preparation and cool-down.'}</p><h3 class="mt-24">Exercises <span class="small muted">${blocks.length}</span></h3>
+      <div class="builder-blocks mt-16">${blocks.map((block,index)=>{const exercise=exercises.find(e=>e.id===block.exerciseId);return `<section class="builder-block"><div class="row-between"><strong>${index+1}. ${esc(exercise?.name||'Exercise')}</strong><span class="badge neutral">${block.targetSets.length} ${block.targetSets.length===1?'set':'sets'}</span></div><p class="small muted mt-8">${esc(block.targetSets.length?targetText(block.targetSets[0],exercise):'Review the original prescription and choose targets.')}</p><div class="row wrap mt-16">${locked(block)?'<span class="small muted">Saved history: targets preserved</span>':button('Edit targets','edit',`data-index="${index}"`)+button('Change exercise','change',`data-index="${index}"`)+button('Remove','remove',`data-index="${index}" aria-label="Remove ${esc(exercise?.name)}"`)}${button('↑','up',`data-index="${index}" aria-label="Move ${esc(exercise?.name)} up" ${index===0?'disabled':''}`)}${button('↓','down',`data-index="${index}" aria-label="Move ${esc(exercise?.name)} down" ${index===blocks.length-1?'disabled':''}`)}</div></section>`;}).join('')||'<p class="small muted">Start by adding an exercise below.</p>'}</div>
       <div class="builder-add mt-24"><h3>Add an exercise</h3><div id="builder-picker" class="mt-16"></div></div>
       <p class="form-help mt-16">${session?'Changes apply only to this workout. Your other programme sessions stay unchanged.':'Your workout is optional and appears on its chosen date.'} Monday stays free of gym workouts. Thursday workouts have a 20-minute limit; other workouts have a 60-minute limit.</p>
       <p id="workout-error" class="form-error mt-16" role="alert"></p><div class="form-actions"><button class="btn btn-primary">Save workout</button></div></form>`);
@@ -119,6 +119,7 @@ export async function workoutBuilder(ctx,{session=null,copy=null,date=today()}={
     form.addEventListener('submit',async event=>{
       event.preventDefault();capture();const save=form.querySelector('button.btn-primary');save.disabled=true;
       try {
+        if(blocks.some(block=>!block.targetSets?.length))throw new Error('Review and save the targets for each imported exercise before saving this workout.');
         if(pendingTarget)throw new Error('Resume and add your unfinished exercise targets, or discard them before saving the workout.');
         const values={...draft,durationMin:Number(draft.durationMin),intensityRpe:Number(draft.intensityRpe)};
         const current=session?await db.get('sessions',session.id):null;
